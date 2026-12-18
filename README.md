@@ -46,5 +46,5 @@ Copy `.env.example` to `.env`. Production requires:
 - Text is limited to 5,000 characters; messages support bold, italic, strikethrough, monospace, lists, and links.
 - Up to three JPEG, PNG, WebP, or GIF attachments are supported, at 10 MB each.
 - The sender can edit before unlock and delete until expiration through the secret management link.
-- Messages expire 30 days after the scheduled unlock time, even if unopened. Vercel runs cleanup hourly; expired links are denied immediately, while physical object cleanup runs on the next scheduled cleanup.
+- Messages expire 30 days after the scheduled unlock time, even if unopened. On Vercel Hobby, cleanup runs daily; expired links are denied immediately, while physical object cleanup runs within 24 hours.
 - `develop` is the integration branch. Feature and fix PRs target `develop`; reviewed release PRs go from `develop` to `main`.
