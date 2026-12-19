@@ -111,7 +111,17 @@ describe("Vercel Blob storage", () => {
     expect(blob.deleteBlobs).toHaveBeenCalledWith(objectKeys);
   });
 
-  it("fails explicitly when the connected store's OIDC configuration is missing", async () => {
+  it("lets the Blob SDK resolve the OIDC token when the store is connected", async () => {
+    vi.stubEnv("VERCEL_OIDC_TOKEN", "");
+    const { createDownloadUrl } = await import("./storage");
+
+    await expect(createDownloadUrl("object")).resolves.toBe(
+      "https://private.blob.vercel-storage.com/signed",
+    );
+    expect(blob.issueSignedToken).toHaveBeenCalled();
+  });
+
+  it("fails explicitly when the connected store ID is missing", async () => {
     vi.stubEnv("BLOB_STORE_ID", "");
     const { createDownloadUrl } = await import("./storage");
 

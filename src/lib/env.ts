@@ -12,7 +12,6 @@ const environmentSchema = z.object({
   S3_SECRET_ACCESS_KEY: z.string().optional(),
   S3_FORCE_PATH_STYLE: z.enum(["true", "false"]).default("false"),
   BLOB_STORE_ID: z.string().optional(),
-  VERCEL_OIDC_TOKEN: z.string().optional(),
   CRON_SECRET: z.string().optional(),
 });
 

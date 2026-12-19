@@ -27,7 +27,7 @@ function getStorage(): StorageConfiguration {
 
   const environment = getEnvironment();
   if (environment.STORAGE_PROVIDER === "vercel-blob") {
-    if (!environment.BLOB_STORE_ID || !environment.VERCEL_OIDC_TOKEN) {
+    if (!environment.BLOB_STORE_ID) {
       throw new Error("Vercel Blob storage is not fully configured.");
     }
 

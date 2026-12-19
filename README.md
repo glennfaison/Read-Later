@@ -37,7 +37,7 @@ Set these variables in a local `.env` file and in the deployment environment. Do
 - `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`: S3-compatible object storage.
 - `S3_ENDPOINT`: optional for AWS S3; set it for compatible providers such as RustFS locally.
 - `S3_FORCE_PATH_STYLE`: set to `true` for local RustFS and providers that require path-style URLs.
-- `BLOB_STORE_ID`, `VERCEL_OIDC_TOKEN`: supplied automatically when the private Vercel Blob store is connected to the project; do not copy them into source control.
+- `BLOB_STORE_ID`: supplied when the private Vercel Blob store is connected to the project. The Vercel Blob SDK resolves the short-lived OIDC token at runtime; do not copy tokens into source control.
 - `CRON_SECRET`: a high-entropy secret used by the scheduled expiration endpoint.
 
 ## Commands
