@@ -249,7 +249,7 @@ export function ManagementClient({ id }: { id: string }) {
     <main className="recipient-page management-page">
       <Link className="brand recipient-brand" href="/">
         <span className="brand-mark" aria-hidden="true">◷</span>
-        <span>readlater</span>
+        <span>Letter for Later</span>
       </Link>
       <section className="manage-card">
         {fragment !== null && !validLink ? (
@@ -257,7 +257,7 @@ export function ManagementClient({ id }: { id: string }) {
             <p className="eyebrow">Private sender controls</p>
             <h1>This management link isn&apos;t available.</h1>
             <p>Check that you have the complete secret link. Lost management links cannot be recovered.</p>
-            <Link className="button button-secondary" href="/">Back to ReadLater</Link>
+            <Link className="button button-secondary" href="/">Back to Letter for Later</Link>
           </div>
         ) : null}
         {status === "loading" && fragment === null && <div className="loading-state"><span className="spinner" />Opening your private controls...</div>}
@@ -268,7 +268,7 @@ export function ManagementClient({ id }: { id: string }) {
             <p className="eyebrow">Private sender controls</p>
             <h1>This management link isn&apos;t available.</h1>
             <p>Check that you have the complete secret link. Lost management links cannot be recovered.</p>
-            <Link className="button button-secondary" href="/">Back to ReadLater</Link>
+            <Link className="button button-secondary" href="/">Back to Letter for Later</Link>
           </div>
         )}
         {status === "deleted" && (

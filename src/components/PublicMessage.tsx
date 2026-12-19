@@ -178,7 +178,7 @@ export function PublicMessage({ id }: { id: string }) {
     <main className="recipient-page">
       <Link className="brand recipient-brand" href="/">
         <span className="brand-mark" aria-hidden="true">◷</span>
-        <span>readlater</span>
+        <span>Letter for Later</span>
       </Link>
       <div className="recipient-card">
         {(displayStatus === "loading" || linkState === "loading") && <div className="loading-state"><span className="spinner" />Opening your note...</div>}
@@ -258,7 +258,7 @@ function UnavailableState() {
       <p className="eyebrow">This link isn&apos;t available</p>
       <h1>We can&apos;t find this note.</h1>
       <p>It may have expired, been deleted, or the link may be incomplete.</p>
-      <Link className="button button-secondary" href="/">Back to ReadLater</Link>
+      <Link className="button button-secondary" href="/">Back to Letter for Later</Link>
     </section>
   );
 }

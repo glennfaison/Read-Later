@@ -2,9 +2,9 @@
 
 ## Project Mission
 
-ReadLater is building a responsive web application for accountless timed messages. A Sender composes a rich-text message, optionally adds images or GIFs, chooses an absolute unlock time, and shares a public link or uses WhatsApp. A Recipient opens the public link before unlock to see a countdown and can read the message repeatedly after unlock.
+Letter for Later is building a responsive web application for accountless timed messages. A Sender composes a rich-text message, optionally adds images or GIFs, chooses an absolute unlock time, and shares a public link or uses WhatsApp. A Recipient opens the public link before unlock to see a countdown and can read the message repeatedly after unlock.
 
-The repository name is ReadLater; it is a working codename and does not limit future product naming.
+The product and repository are named Letter for Later (`letter-for-later`).
 
 ## Branching and Releases
 
