@@ -24,9 +24,10 @@ The API accepts `application/json` requests and enforces a 512 KiB body limit wh
 
 ## Environment
 
-Copy `.env.example` to `.env`. Production requires:
+Set these variables in a local `.env` file and in the deployment environment. Do not commit credentials. Production requires:
 
-- `DATABASE_URL`: PostgreSQL connection URL.
+- `DATABASE_URL` or `POSTGRES_URL`: PostgreSQL connection URL. `DATABASE_URL` takes precedence; Vercel's Neon integration provides `POSTGRES_URL`.
+- `DATABASE_URL_UNPOOLED`: optional direct connection URL used by database migrations when available.
 - `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`: S3-compatible object storage.
 - `S3_ENDPOINT`: optional for AWS S3; set it for compatible providers such as MinIO.
 - `S3_FORCE_PATH_STYLE`: set to `true` for local MinIO and providers that require path-style URLs.

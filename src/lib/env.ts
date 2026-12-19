@@ -2,6 +2,8 @@ import { z } from "zod";
 
 const environmentSchema = z.object({
   DATABASE_URL: z.string().url().optional(),
+  DATABASE_URL_UNPOOLED: z.string().url().optional(),
+  POSTGRES_URL: z.string().url().optional(),
   S3_ENDPOINT: z.string().url().optional(),
   S3_REGION: z.string().default("us-east-1"),
   S3_BUCKET: z.string().optional(),
@@ -11,6 +13,23 @@ const environmentSchema = z.object({
   CRON_SECRET: z.string().optional(),
 });
 
+type DatabaseEnvironment = Pick<
+  z.infer<typeof environmentSchema>,
+  "DATABASE_URL" | "DATABASE_URL_UNPOOLED" | "POSTGRES_URL"
+>;
+
 export function getEnvironment() {
   return environmentSchema.parse(process.env);
+}
+
+export function getDatabaseUrl(environment: DatabaseEnvironment) {
+  return environment.DATABASE_URL ?? environment.POSTGRES_URL;
+}
+
+export function getMigrationDatabaseUrl(environment: DatabaseEnvironment) {
+  return (
+    environment.DATABASE_URL_UNPOOLED ??
+    environment.DATABASE_URL ??
+    environment.POSTGRES_URL
+  );
 }
