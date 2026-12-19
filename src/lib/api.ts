@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const MAX_JSON_BODY_BYTES = 512 * 1024;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -35,16 +37,60 @@ export function errorResponse(error: unknown): NextResponse {
 }
 
 export async function readJson(request: Request): Promise<unknown> {
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 512 * 1024) {
+  const contentType = request.headers
+    .get("content-type")
+    ?.split(";", 1)[0]
+    .trim()
+    .toLowerCase();
+  if (contentType !== "application/json") {
+    throw new ApiError("Request must use application/json.", 415);
+  }
+
+  const contentLength = request.headers.get("content-length");
+  if (contentLength && /^\d+$/.test(contentLength) && Number(contentLength) > MAX_JSON_BODY_BYTES) {
     throw new ApiError("Request body is too large.", 413);
   }
-  try {
-    return await request.json();
-  } catch (error) {
-    if (error instanceof SyntaxError) throw error;
+
+  if (!request.body) {
     throw new ApiError("Request body could not be read.", 400);
   }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  while (true) {
+    let result: ReadableStreamReadResult<Uint8Array>;
+    try {
+      result = await reader.read();
+    } catch {
+      throw new ApiError("Request body could not be read.", 400);
+    }
+    const { done, value } = result;
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_JSON_BODY_BYTES) {
+      throw new ApiError("Request body is too large.", 413);
+    }
+    chunks.push(value);
+  }
+
+  const bodyBytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bodyBytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  let bodyText: string;
+  try {
+    bodyText = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new ApiError("Request body must be valid UTF-8.", 400);
+    }
+    throw error;
+  }
+  return JSON.parse(bodyText);
 }
 
 export function readBearerToken(request: Request): string {

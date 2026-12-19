@@ -20,6 +20,8 @@ The browser uploads encrypted attachments directly to private S3-compatible obje
 
 Before a public launch, configure production-grade rate limiting and abuse controls, use TLS for the app and storage endpoint, and verify the scheduled cleanup and object-store lifecycle in the deployment environment.
 
+The API accepts `application/json` requests and enforces a 512 KiB body limit while reading the request stream, including when `Content-Length` is absent. On Vercel Hobby, configure the available Firewall rate-limit rule for `/api/messages` at 5 requests per 60 seconds per IP. Vercel's counters are per-region, so this is abuse mitigation rather than a global request cap.
+
 ## Environment
 
 Copy `.env.example` to `.env`. Production requires:
