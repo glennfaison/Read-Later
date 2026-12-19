@@ -304,7 +304,8 @@ a {
 }
 
 .editor-shell {
-  overflow: hidden;
+  position: relative;
+  overflow: visible;
   border: 1px solid #e6dcd0;
   border-radius: 9px;
   background: #fff;
@@ -326,6 +327,7 @@ a {
   gap: 4px;
   padding: 7px 9px;
   border-bottom: 1px solid #eee7df;
+  border-radius: 8px 8px 0 0;
   background: #fdfbf8;
 }
 
@@ -353,6 +355,97 @@ a {
   height: 17px;
   margin: 0 4px;
   background: #e8dfd6;
+}
+
+.emoji-picker {
+  position: relative;
+}
+
+.emoji-picker-trigger {
+  font-size: 18px;
+}
+
+.emoji-picker-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 7px);
+  right: 0;
+  width: min(320px, calc(100vw - 42px));
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(70 47 39 / 16%);
+}
+
+.emoji-search {
+  width: 100%;
+  height: 35px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 13px;
+}
+
+.emoji-categories {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.emoji-category {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.emoji-category:hover,
+.emoji-category-active {
+  border-color: #ead9d5;
+  color: var(--rose-dark);
+  background: #fbf0ee;
+}
+
+.emoji-grid {
+  display: grid;
+  max-height: 176px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.emoji-option {
+  display: grid;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.emoji-option:hover {
+  background: #f7eeea;
+}
+
+.emoji-empty {
+  grid-column: 1 / -1;
+  margin: 8px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  text-align: center;
 }
 
 .rich-editor {
