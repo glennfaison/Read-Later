@@ -1,6 +1,6 @@
-# ReadLater
+# Letter for Later
 
-ReadLater lets anyone write an encrypted message, choose when it can be opened, and share a link. Recipients see a countdown; the message and images remain encrypted until the server releases them after the unlock time.
+Letter for Later lets anyone write an encrypted message, choose when it can be opened, and share a link. Recipients see a countdown; the message and images remain encrypted until the server releases them after the unlock time.
 
 ## Local development
 

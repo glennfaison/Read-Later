@@ -1,6 +1,6 @@
-# ReadLater
+# Letter for Later
 
-ReadLater is a web application for creating private timed messages that become readable at a chosen future time. The MVP prioritizes the sender’s ability to compose and share a message without an account; it also supports festive use cases such as Christmas and New Year wishes.
+Letter for Later is a web application for creating private timed messages that become readable at a chosen future time. The MVP prioritizes the sender’s ability to compose and share a message without an account; it also supports festive use cases such as Christmas and New Year wishes.
 
 ## Language
 
@@ -59,6 +59,5 @@ _Avoid_: Delivery, opening
 
 ## Flagged ambiguities
 
-- "ReadLater" describes the repository and MVP codename, not a guarantee that the final product will use that name.
 - "Sent" is not used to imply recipient delivery or acknowledgement; the product creates and shares a **Share Link**.
 - "Contact" is not used for MVP recipient identity; recipients are identified only by possession of a **Share Link**.
