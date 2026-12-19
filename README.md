@@ -19,7 +19,9 @@ Open [http://localhost:3000](http://localhost:3000). RustFS's local console is a
 
 PostgreSQL is published on port `5433` to avoid conflicts with an existing local PostgreSQL service on `5432`. If you already have a `.env.development`, copy `.env` to `.env.development.local` so Next.js uses the local services during development.
 
-The browser uploads encrypted attachments directly to private S3-compatible object storage. The local RustFS service allows the `localhost:3000` origin; `npm run storage:init` creates the local bucket. When deploying elsewhere, configure CORS to allow the app origin, `PUT` and `GET`, and the `Content-Type` request header.
+The browser encrypts attachments before uploading directly to private object storage. Local development uses RustFS through the S3-compatible adapter. On Vercel, connect a **private** Blob store to the project’s Preview and Production environments and set `STORAGE_PROVIDER=vercel-blob`; Vercel supplies the store ID and short-lived OIDC credentials. Do not add a long-lived Blob read-write token. The Vercel adapter issues path-scoped, short-lived upload and download URLs and limits encrypted uploads to the attachment size cap.
+
+The local RustFS service allows the `localhost:3000` origin; `npm run storage:init` creates the local bucket. For other S3-compatible providers, configure CORS to allow the app origin, `PUT` and `GET`, and the `Content-Type` request header. Attachments are removed by message deletion and the scheduled expiration job; no upload-relative Blob TTL is used because messages may unlock far in the future.
 
 Before a public launch, configure production-grade rate limiting and abuse controls, use TLS for the app and storage endpoint, and verify the scheduled cleanup and object-store lifecycle in the deployment environment.
 
@@ -31,9 +33,11 @@ Set these variables in a local `.env` file and in the deployment environment. Do
 
 - `DATABASE_URL` or `POSTGRES_URL`: PostgreSQL connection URL. `DATABASE_URL` takes precedence; Vercel's Neon integration provides `POSTGRES_URL`.
 - `DATABASE_URL_UNPOOLED`: optional direct connection URL used by database migrations when available.
+- `STORAGE_PROVIDER`: `s3` for RustFS/S3-compatible storage, or `vercel-blob` for a connected private Vercel Blob store. Defaults to `s3`.
 - `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`: S3-compatible object storage.
 - `S3_ENDPOINT`: optional for AWS S3; set it for compatible providers such as RustFS locally.
 - `S3_FORCE_PATH_STYLE`: set to `true` for local RustFS and providers that require path-style URLs.
+- `BLOB_STORE_ID`, `VERCEL_OIDC_TOKEN`: supplied automatically when the private Vercel Blob store is connected to the project; do not copy them into source control.
 - `CRON_SECRET`: a high-entropy secret used by the scheduled expiration endpoint.
 
 ## Commands
