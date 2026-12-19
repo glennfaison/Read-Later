@@ -142,9 +142,9 @@ export function HomeClient() {
   return (
     <main className="page-shell">
       <header className="site-header">
-        <Link className="brand" href="/" aria-label="ReadLater home">
+        <Link className="brand" href="/" aria-label="Letter for Later home">
           <span className="brand-mark" aria-hidden="true">◷</span>
-          <span>readlater</span>
+          <span>Letter for Later</span>
         </Link>
         <span className="header-note">A little note from the future</span>
       </header>

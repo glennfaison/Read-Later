@@ -3,7 +3,7 @@ import { MAX_JSON_BODY_BYTES, readJson } from "./api";
 
 describe("readJson", () => {
   it("parses JSON with an application/json content type", async () => {
-    const request = new Request("https://readlater.example/api/messages", {
+    const request = new Request("https://letter-for-later.example/api/messages", {
       method: "POST",
       headers: { "content-type": "application/json; charset=utf-8" },
       body: JSON.stringify({ sendNow: true }),
@@ -13,7 +13,7 @@ describe("readJson", () => {
   });
 
   it("rejects non-JSON content types", async () => {
-    const request = new Request("https://readlater.example/api/messages", {
+    const request = new Request("https://letter-for-later.example/api/messages", {
       method: "POST",
       headers: { "content-type": "text/plain" },
       body: "{}",
@@ -23,7 +23,7 @@ describe("readJson", () => {
   });
 
   it("rejects oversized streamed bodies even without a content-length header", async () => {
-    const request = new Request("https://readlater.example/api/messages", {
+    const request = new Request("https://letter-for-later.example/api/messages", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: " ".repeat(MAX_JSON_BODY_BYTES + 1),
