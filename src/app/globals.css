@@ -348,7 +348,8 @@ a {
   font-size: 11px;
 }
 
-.date-input {
+.date-input,
+.text-input {
   width: 100%;
   min-height: 46px;
   padding: 10px 12px;
@@ -358,7 +359,8 @@ a {
   color: var(--ink);
 }
 
-.date-input:disabled {
+.date-input:disabled,
+.text-input:disabled {
   color: var(--ink-faint);
   background: var(--surface-sunken);
 }
@@ -1176,6 +1178,30 @@ a {
   font-size: 11px;
 }
 
+.sender-field {
+  margin-top: 2px;
+}
+
+.optional-tag {
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.text-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.revealed-signature {
+  margin: 18px 4px 0;
+  color: var(--rose-dark);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-style: italic;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
 .revealed-footer {
   margin: 22px 0 0;
   color: var(--rose);
@@ -1533,6 +1559,7 @@ h2 {
 /* iOS zooms into inputs below 16px; keep touch typing steady. */
 @media (max-width: 680px) {
   .date-input,
+  .text-input,
   .emoji-search,
   .rich-editor {
     font-size: 16px;

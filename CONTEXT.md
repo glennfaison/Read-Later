@@ -36,6 +36,10 @@ _Avoid_: Timer, waiting screen
 An image or GIF included with a Timed Message.
 _Avoid_: Document, file
 
+**Sender Attribution**:
+An optional short display name or sign-off the Sender adds to a Timed Message. It lives only inside the encrypted message content, is shown to anyone with the Share Link after Reveal, and is not an account or a named Recipient.
+_Avoid_: Author, profile, username
+
 **Reveal**:
 The transition from showing a Countdown to showing the decrypted Timed Message and its Attachments.
 _Avoid_: Delivery, opening

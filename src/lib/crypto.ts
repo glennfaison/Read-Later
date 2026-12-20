@@ -1,3 +1,5 @@
+import { normalizeSenderName } from "./message-rules";
+
 export type EncryptedValue = {
   ciphertext: string;
   iv: string;
@@ -11,7 +13,28 @@ export type MessagePayload = {
     name: string;
     type: string;
   }>;
+  /** Optional Sender display name or sign-off; absent means anonymous. */
+  sender?: string;
 };
+
+/**
+ * Builds the plaintext payload that is encrypted in the browser. A blank
+ * Sender attribution is omitted entirely, so anonymous messages are identical
+ * to messages created before attribution existed.
+ */
+export function createMessagePayload(input: {
+  html: string;
+  attachments: Array<{ id: string; name: string; type: string }>;
+  sender?: string;
+}): MessagePayload {
+  const sender = normalizeSenderName(input.sender);
+  return {
+    version: 1,
+    html: input.html,
+    attachments: input.attachments.map(({ id, name, type }) => ({ id, name, type })),
+    ...(sender ? { sender } : {}),
+  };
+}
 
 export function copyToArrayBuffer(bytes: Uint8Array): ArrayBuffer {
   const buffer = new ArrayBuffer(bytes.byteLength);
@@ -170,5 +193,18 @@ export function validateMessagePayload(value: unknown): MessagePayload {
       type: attachment.type,
     };
   });
-  return { version: 1, html: value.html, attachments };
+  let sender = "";
+  if ("sender" in value) {
+    try {
+      sender = normalizeSenderName(value.sender);
+    } catch {
+      throw new Error("This message content is invalid.");
+    }
+  }
+  return {
+    version: 1,
+    html: value.html,
+    attachments,
+    ...(sender ? { sender } : {}),
+  };
 }

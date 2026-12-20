@@ -3,16 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
+import { SenderNameField } from "./SenderNameField";
 import {
   decryptFile,
   decryptText,
   copyToArrayBuffer,
+  createMessagePayload,
   encryptFile,
   encryptText,
   validateMessagePayload,
 } from "@/lib/crypto";
 import { isSupportedImageType, sanitizeMessageHtml } from "@/lib/content";
-import { MAX_ATTACHMENT_BYTES } from "@/lib/message-rules";
+import { MAX_ATTACHMENT_BYTES, normalizeSenderName } from "@/lib/message-rules";
 import { useUrlFragment } from "@/lib/use-url-fragment";
 
 type Status = "loading" | "ready" | "error" | "deleted";
@@ -52,6 +54,7 @@ export function ManagementClient({ id }: { id: string }) {
   const [status, setStatus] = useState<Status>("loading");
   const [unlockAt, setUnlockAt] = useState("");
   const [html, setHtml] = useState("");
+  const [sender, setSender] = useState("");
   const [attachments, setAttachments] = useState<DraftAttachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -113,6 +116,7 @@ export function ManagementClient({ id }: { id: string }) {
         setUnlockAt(body.unlockAt as string);
         setNow(Date.now());
         setHtml(sanitizeMessageHtml(payload.html));
+        setSender(payload.sender ?? "");
         setAttachments(draftAttachments);
         setStatus("ready");
       })
@@ -145,6 +149,8 @@ export function ManagementClient({ id }: { id: string }) {
     setError("");
     setNotice("");
     try {
+      // Validate the sign-off before uploading anything.
+      normalizeSenderName(sender);
       const savedAttachments: DraftAttachment[] = [];
       for (const attachment of attachments) {
         if (!attachment.file) {
@@ -182,11 +188,9 @@ export function ManagementClient({ id }: { id: string }) {
 
       const encryptedPayload = await encryptText(
         key,
-        JSON.stringify({
-          version: 1,
-          html,
-          attachments: savedAttachments.map(({ id, name, type }) => ({ id, name, type })),
-        }),
+        JSON.stringify(
+          createMessagePayload({ html, attachments: savedAttachments, sender }),
+        ),
       );
       const response = await fetch(`/api/messages/${id}/manage`, {
         method: "PUT",
@@ -216,7 +220,7 @@ export function ManagementClient({ id }: { id: string }) {
     } finally {
       setSubmitting(false);
     }
-  }, [attachments, html, id, key, token, unlockAt]);
+  }, [attachments, html, id, key, sender, token, unlockAt]);
 
   const removeMessage = useCallback(async () => {
     if (!token) return;
@@ -309,7 +313,13 @@ export function ManagementClient({ id }: { id: string }) {
               submitLabel="Save changes"
               submitting={submitting}
               disabled={unlocked}
-            />
+            >
+              <SenderNameField
+                value={sender}
+                onChange={setSender}
+                disabled={unlocked || submitting}
+              />
+            </MessageComposer>
             {error && <p className="form-error" role="alert">{error}</p>}
             {notice && <p className="save-notice" role="status">{notice}</p>}
             <div className="manage-actions">
