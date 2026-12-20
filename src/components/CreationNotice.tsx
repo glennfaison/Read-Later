@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { CopyButton } from "./CopyButton";
 import { formatUnlockTime } from "@/lib/format-time";
 
 export type CreatedMessage = {
@@ -14,19 +16,15 @@ export type CreatedMessage = {
 
 type Props = {
   message: CreatedMessage;
+  /** True when the link pair was stored on this device automatically. */
   saved: boolean;
-  /** Returns false when the browser could not store the entry. */
-  onSave: () => boolean;
   onDismiss: () => void;
 };
 
-export function CreationNotice({ message, saved, onSave, onDismiss }: Props) {
+export function CreationNotice({ message, saved, onDismiss }: Props) {
   const titleId = useId();
   const ref = useRef<HTMLElement>(null);
-  const [copied, setCopied] = useState<"share" | "manage" | null>(null);
   const [managementCopied, setManagementCopied] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const [copyError, setCopyError] = useState("");
   const [confirming, setConfirming] = useState(false);
 
   // Bring the confirmation into view and announce it to keyboard and
@@ -39,22 +37,6 @@ export function CreationNotice({ message, saved, onSave, onDismiss }: Props) {
   }, []);
 
   const secured = saved || managementCopied;
-
-  async function copy(value: string, kind: "share" | "manage") {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(kind);
-      setCopyError("");
-      if (kind === "manage") setManagementCopied(true);
-      window.setTimeout(() => setCopied(null), 2000);
-    } catch {
-      setCopyError("Could not copy the link. Open “Show links” and copy it manually.");
-    }
-  }
-
-  function save() {
-    setSaveFailed(!onSave());
-  }
 
   function requestDismiss() {
     if (secured) onDismiss();
@@ -98,13 +80,11 @@ export function CreationNotice({ message, saved, onSave, onDismiss }: Props) {
       </div>
 
       <div className="notice-actions">
-        <button
-          type="button"
+        <CopyButton
+          value={message.shareUrl}
+          label="Copy Share Link"
           className="button button-secondary"
-          onClick={() => void copy(message.shareUrl, "share")}
-        >
-          {copied === "share" ? "Copied" : "Copy Share Link"}
-        </button>
+        />
         <a
           className="button button-whatsapp"
           href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
@@ -115,79 +95,63 @@ export function CreationNotice({ message, saved, onSave, onDismiss }: Props) {
         </a>
       </div>
 
-      <div className="management-card notice-manage">
-        <div className="management-heading">
-          <span aria-hidden="true">🔐</span>
-          <div>
-            <strong>Your secret management link</strong>
-            <p>
-              Lets you edit before unlock or delete this message. It is separate
-              from the Share Link, so keep it private.
-            </p>
+      {saved ? (
+        <div className="notice-manage notice-manage-saved">
+          <p>
+            <span aria-hidden="true">🔐</span> Both links are saved under{" "}
+            <strong>Links</strong> (top right) on this device. Keep the
+            management link private.
+          </p>
+          <div className="notice-manage-actions">
+            <CopyButton
+              value={message.managementUrl}
+              label="Copy management link"
+              onCopied={() => setManagementCopied(true)}
+            />
+            <Link className="button button-quiet" href={`/links/${message.id}`}>
+              View details
+            </Link>
           </div>
         </div>
-        <div className="notice-manage-actions">
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={save}
-            disabled={saved}
-          >
-            {saved ? "Saved in this browser ✓" : "Save in this browser"}
-          </button>
-          <button
-            type="button"
-            className="button button-quiet"
-            onClick={() => void copy(message.managementUrl, "manage")}
-          >
-            {copied === "manage" ? "Copied" : "Copy management link"}
-          </button>
+      ) : (
+        <div className="management-card notice-manage" role="alert">
+          <div className="management-heading">
+            <span aria-hidden="true">🔐</span>
+            <div>
+              <strong>Keep your management link safe</strong>
+              <p>
+                This browser wouldn’t let us save your links. Copy the
+                management link now: without it you can’t edit or delete this
+                message, and it can’t be recovered.
+              </p>
+            </div>
+          </div>
+          <div className="notice-manage-actions">
+            <CopyButton
+              value={message.managementUrl}
+              label="Copy management link"
+              className="button button-secondary"
+              onCopied={() => setManagementCopied(true)}
+            />
+          </div>
+          <details className="notice-details">
+            <summary>Show links</summary>
+            <div className="link-row">
+              <input aria-label="Public share link" readOnly value={message.shareUrl}
+                onFocus={(event) => event.currentTarget.select()} />
+            </div>
+            <div className="link-row">
+              <input aria-label="Secret management link" readOnly value={message.managementUrl}
+                onFocus={(event) => event.currentTarget.select()} />
+            </div>
+          </details>
         </div>
-        {saved ? (
-          <p className="field-hint" role="status">
-            Find it under “Saved on this device” below the form.
-          </p>
-        ) : (
-          <p className="field-hint">
-            Saved on this device only, not to an account or the cloud. Anyone who
-            can use this browser profile can open saved links, and clearing
-            browser data erases them for good.
-          </p>
-        )}
-        {saveFailed && (
-          <p className="form-error" role="alert">
-            This browser would not let us save it. Copy the management link and
-            keep it somewhere safe instead.
-          </p>
-        )}
-      </div>
-
-      <details className="notice-details">
-        <summary>Show links</summary>
-        <div className="link-row">
-          <input
-            aria-label="Public share link"
-            readOnly
-            value={message.shareUrl}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        </div>
-        <div className="link-row">
-          <input
-            aria-label="Secret management link"
-            readOnly
-            value={message.managementUrl}
-            onFocus={(event) => event.currentTarget.select()}
-          />
-        </div>
-      </details>
-
-      {copyError && <p className="form-error" role="alert">{copyError}</p>}
+      )}
 
       {confirming && !secured && (
         <div className="notice-confirm" role="alert">
           <p>
-            You haven’t saved or copied the management link. Without it you
+            You haven’t copied the management link and it couldn’t be saved. Without it you
             can’t edit or delete this message, and it can’t be recovered.
           </p>
           <div className="notice-confirm-actions">

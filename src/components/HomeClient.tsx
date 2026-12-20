@@ -1,10 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
 import { CreationNotice, type CreatedMessage } from "./CreationNotice";
-import { SavedMessages } from "./SavedMessages";
+import { SiteHeader } from "./SiteHeader";
 import { SenderNameField } from "./SenderNameField";
 import {
   createEncryptionKey,
@@ -54,7 +53,7 @@ export function HomeClient() {
   // Bumping the key remounts the composer, giving the Sender a blank form.
   const [composerKey, setComposerKey] = useState(0);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const { entries: savedEntries, save: saveEntry, remove: removeEntry } = useSavedMessages();
+  const { entries: savedEntries, save: saveEntry } = useSavedMessages();
 
   async function createMessage() {
     setSubmitting(true);
@@ -130,6 +129,9 @@ export function HomeClient() {
         managementUrl: buildManagementUrl(window.location.origin, links),
         unlockAt: new Date(createResult.unlockAt),
       };
+      // Remember the link pair on this device right away; the Sender can find
+      // it again under Links without having to opt in.
+      saveEntry({ ...links, unlockAt: notice.unlockAt });
       // Keep the Sender in the writing flow: show a dismissible notice and
       // hand back a blank composer instead of replacing the form.
       setNotices((current) => [notice, ...current]);
@@ -152,13 +154,7 @@ export function HomeClient() {
 
   return (
     <main className="page-shell">
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Letter for Later home">
-          <span className="brand-mark" aria-hidden="true">◷</span>
-          <span>Letter for Later</span>
-        </Link>
-        <span className="header-note">A little note from the future</span>
-      </header>
+      <SiteHeader />
 
       <section className="hero">
         <div className="hero-sparkle sparkle-one" aria-hidden="true">✦</div>
@@ -181,14 +177,6 @@ export function HomeClient() {
               key={notice.id}
               message={notice}
               saved={savedEntries.some((entry) => entry.id === notice.id)}
-              onSave={() =>
-                saveEntry({
-                  id: notice.id,
-                  key: notice.key,
-                  token: notice.token,
-                  unlockAt: notice.unlockAt,
-                })
-              }
               onDismiss={() => {
                 setNotices((current) => current.filter((item) => item.id !== notice.id));
                 titleRef.current?.focus();
@@ -282,7 +270,6 @@ export function HomeClient() {
         </p>
       </section>
 
-      <SavedMessages entries={savedEntries} onRemove={removeEntry} />
 
       <section className="how-it-works" aria-label="How it works">
         <div className="how-item">
