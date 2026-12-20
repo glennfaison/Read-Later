@@ -1288,40 +1288,31 @@ a {
     font-size: 11px;
   }
 
+  /* Keep the writing surface in the first screen: the hero shrinks to its
+     headline and the decorative/explanatory extras step aside. */
   .hero {
-    padding: 57px 5px 32px;
+    padding: 22px 5px 18px;
   }
 
   .hero h1 {
-    font-size: clamp(39px, 10.5vw, 57px);
+    font-size: clamp(30px, 8.6vw, 38px);
+    letter-spacing: -1px;
   }
 
-  .hero-copy {
-    max-width: 360px;
-    font-size: 14px;
-  }
-
-  .hero-decoration {
-    margin-top: 26px;
-  }
-
-  .sparkle-one {
-    top: 57px;
-    left: 8%;
-  }
-
-  .sparkle-two {
-    top: 121px;
-    right: 5%;
+  .hero .eyebrow,
+  .hero-copy,
+  .hero-decoration,
+  .hero-sparkle {
+    display: none;
   }
 
   .compose-card {
-    padding: 25px 19px 22px;
+    padding: 18px 19px 22px;
     border-radius: 13px;
   }
 
   .card-heading {
-    margin-bottom: 21px;
+    margin-bottom: 14px;
   }
 
   .card-heading h1,
