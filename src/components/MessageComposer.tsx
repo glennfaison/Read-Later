@@ -104,7 +104,6 @@ export function MessageComposer({
 
   return (
     <form className="composer" onSubmit={submit}>
-      {children}
       <div className="field-label-row">
         <label className="field-label" htmlFor="message-content">
           Your message
@@ -170,6 +169,9 @@ export function MessageComposer({
         </div>
       )}
       {fileError && <p className="form-error" role="alert">{fileError}</p>}
+      {/* Extra form fields (e.g. the unlock time) follow the message so that
+          writing is always the first thing a Sender sees and does. */}
+      {children}
       <button
         type="submit"
         className="button button-primary composer-submit"
