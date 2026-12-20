@@ -20,6 +20,7 @@ type RevealedAttachment = {
 
 type RevealedMessage = {
   html: string;
+  sender?: string;
   attachments: RevealedAttachment[];
 };
 
@@ -150,7 +151,11 @@ export function PublicMessage({ id }: { id: string }) {
           };
         }),
       );
-      setMessage({ html: sanitizeMessageHtml(payload.html), attachments });
+      setMessage({
+        html: sanitizeMessageHtml(payload.html),
+        sender: payload.sender,
+        attachments,
+      });
       setStatus("revealed");
     } catch {
       objectUrls.forEach((url) => URL.revokeObjectURL(url));
@@ -208,6 +213,13 @@ export function PublicMessage({ id }: { id: string }) {
               className="message-content"
               dangerouslySetInnerHTML={{ __html: message.html }}
             />
+            {message.sender && (
+              <p className="revealed-signature">
+                <span className="visually-hidden">Signed: </span>
+                <span aria-hidden="true">— </span>
+                {message.sender}
+              </p>
+            )}
             {message.attachments.length > 0 && (
               <div className="revealed-attachments">
                 {message.attachments.map((attachment) => (

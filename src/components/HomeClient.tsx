@@ -4,15 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
 import { ShareLinks } from "./ShareLinks";
+import { SenderNameField } from "./SenderNameField";
 import {
   createEncryptionKey,
   copyToArrayBuffer,
+  createMessagePayload,
   encodeBase64Url,
   encryptFile,
   encryptText,
   hashCapabilityToken,
 } from "@/lib/crypto";
-import { MAX_ATTACHMENT_BYTES } from "@/lib/message-rules";
+import { MAX_ATTACHMENT_BYTES, normalizeSenderName } from "@/lib/message-rules";
 
 type CreatedMessage = {
   shareUrl: string;
@@ -47,6 +49,7 @@ export function HomeClient() {
   const [html, setHtml] = useState("<p></p>");
   const [attachments, setAttachments] = useState<DraftAttachment[]>([]);
   const [unlockAt, setUnlockAt] = useState("");
+  const [sender, setSender] = useState("");
   const [sendNow, setSendNow] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +62,8 @@ export function HomeClient() {
       if (!sendNow && (!unlockAt || new Date(unlockAt).getTime() <= Date.now())) {
         throw new Error("Choose a future unlock time or explicitly select Send now.");
       }
+      // Validate the sign-off before anything is created on the server.
+      normalizeSenderName(sender);
       const key = createEncryptionKey();
       const managementToken = encodeBase64Url(crypto.getRandomValues(new Uint8Array(32)));
       const managementTokenHash = await hashCapabilityToken(managementToken);
@@ -104,11 +109,7 @@ export function HomeClient() {
         }),
       );
 
-      const payload = {
-        version: 1,
-        html,
-        attachments: attachments.map(({ id, name, type }) => ({ id, name, type })),
-      };
+      const payload = createMessagePayload({ html, attachments, sender });
       const encryptedPayload = await encryptText(key, JSON.stringify(payload));
       const completeResponse = await fetch(`/api/messages/${createResult.id}/complete`, {
         method: "POST",
@@ -236,6 +237,11 @@ export function HomeClient() {
                   </button>
                 </div>
               </section>
+              <SenderNameField
+                value={sender}
+                onChange={setSender}
+                disabled={submitting}
+              />
             </MessageComposer>
             {error && <p className="form-error submission-error" role="alert">{error}</p>}
             <p className="privacy-footnote">
