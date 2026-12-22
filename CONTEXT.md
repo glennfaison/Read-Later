@@ -37,7 +37,7 @@ An image or GIF included with a Timed Message.
 _Avoid_: Document, file
 
 **Saved Messages**:
-An opt-in, same-browser list of Timed Messages whose Share Link key and Management Link token the Sender chose to keep on this device. It stores no message content, has no account or sync, and is erased if browser data is cleared. Removing an entry only forgets the links locally; it never deletes the Timed Message.
+The Share Link + Management Link pairs for Timed Messages created in this browser, kept in this browser automatically and listed under the Links button. It stores only the link secrets and display metadata (no message content), has no account or sync, and is erased if browser data is cleared. Removing an entry only forgets the links locally; it never deletes the Timed Message.
 _Avoid_: Inbox, history, account, backup
 
 **Sender Attribution**:
