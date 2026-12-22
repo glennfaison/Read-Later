@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
+import { LinksMenu } from "./LinksMenu";
 import { SenderNameField } from "./SenderNameField";
 import {
   decryptFile,
@@ -251,6 +252,9 @@ export function ManagementClient({ id }: { id: string }) {
 
   return (
     <main className="recipient-page management-page">
+      <div className="links-corner">
+        <LinksMenu />
+      </div>
       <Link className="brand recipient-brand" href="/">
         <span className="brand-mark" aria-hidden="true">◷</span>
         <span>Letter for Later</span>
