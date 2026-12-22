@@ -25,6 +25,17 @@ The local RustFS service allows the `localhost:3000` origin; `npm run storage:in
 
 Before a public launch, configure production-grade rate limiting and abuse controls, use TLS for the app and storage endpoint, and verify the scheduled cleanup and object-store lifecycle in the deployment environment.
 
+## Neon preview branch cleanup
+
+The `Delete Neon preview branch` workflow deletes the Neon branch named `preview/<git-branch>` when its GitHub branch is deleted. It skips `main` and `develop`, protects Neon primary/default/protected branches, and does nothing if there is no exact match. It does not delete Vercel deployments or clean up branches deleted before the workflow is enabled.
+
+Add these repository Actions settings before relying on the workflow:
+
+- Secret `NEON_API_KEY`: a Neon API key. Treat it as a privileged credential and keep workflow changes reviewed.
+- Variable `NEON_PROJECT_ID`: the Neon project ID.
+
+GitHub runs `delete` workflows only when the workflow exists on the repository's default branch (`develop` here), so merge this workflow there before deleting branches you want cleaned up.
+
 The API accepts `application/json` requests and enforces a 512 KiB body limit while reading the request stream, including when `Content-Length` is absent. On Vercel Hobby, configure the available Firewall rate-limit rule for `/api/messages` at 5 requests per 60 seconds per IP. Vercel's counters are per-region, so this is abuse mitigation rather than a global request cap.
 
 ## Environment
