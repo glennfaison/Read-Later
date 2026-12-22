@@ -1,0 +1,69 @@
+name: Delete Neon preview branch
+
+on:
+  delete:
+
+permissions: {}
+
+jobs:
+  cleanup:
+    if: github.event.ref_type == 'branch' && github.event.ref != 'main' && github.event.ref != 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete matching Neon branch
+        env:
+          DELETED_BRANCH: ${{ github.event.ref }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${NEON_API_KEY:-}" ]]; then
+            echo "::error::Set the NEON_API_KEY Actions secret."
+            exit 1
+          fi
+
+          if [[ ! "${NEON_PROJECT_ID:-}" =~ ^[A-Za-z0-9-]+$ ]]; then
+            echo "::error::Set the NEON_PROJECT_ID Actions variable to a valid Neon project ID."
+            exit 1
+          fi
+
+          neon_branch_name="preview/${DELETED_BRANCH}"
+          api_url="https://console.neon.tech/api/v2/projects/${NEON_PROJECT_ID}/branches"
+          response="$(curl --fail-with-body --silent --show-error --get "$api_url" \
+            --header "Authorization: Bearer ${NEON_API_KEY}" \
+            --data-urlencode "search=${neon_branch_name}" \
+            --data-urlencode "limit=100")"
+
+          jq -e '.branches | type == "array"' <<<"$response" >/dev/null
+          matches="$(jq -c --arg name "$neon_branch_name" \
+            '[.branches[] | select(.name == $name)]' <<<"$response")"
+          match_count="$(jq 'length' <<<"$matches")"
+
+          if (( match_count == 0 )); then
+            echo "No Neon branch matches ${neon_branch_name}; nothing to delete."
+            exit 0
+          fi
+
+          if (( match_count != 1 )); then
+            echo "::error::Expected one Neon branch named ${neon_branch_name}; found ${match_count}."
+            exit 1
+          fi
+
+          if jq -e '.[0] | (.primary == true or .default == true or .protected == true)' \
+            <<<"$matches" >/dev/null; then
+            echo "::error::Refusing to delete protected Neon branch ${neon_branch_name}."
+            exit 1
+          fi
+
+          branch_id="$(jq -r '.[0].id' <<<"$matches")"
+          if [[ ! "$branch_id" =~ ^br-[A-Za-z0-9-]+$ ]]; then
+            echo "::error::Neon returned an invalid branch ID."
+            exit 1
+          fi
+
+          curl --fail-with-body --silent --show-error --output /dev/null \
+            --request DELETE "${api_url}/${branch_id}" \
+            --header "Authorization: Bearer ${NEON_API_KEY}"
+          echo "Deleted Neon branch ${neon_branch_name} for GitHub branch ${DELETED_BRANCH}."
