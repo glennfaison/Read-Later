@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   combineDateAndTime,
+  formatScheduleCompact,
   formatScheduleSummary,
   isFutureUnlock,
   nextFestiveDate,
@@ -92,5 +93,21 @@ describe("future check and summary", () => {
     expect(formatScheduleSummary(new Date(2030, 11, 25, 12, 0), now)).not.toContain("2030");
     expect(formatScheduleSummary(new Date(2031, 11, 25, 12, 0), now)).toContain("2031");
     expect(formatScheduleSummary(new Date(2030, 11, 25, 12, 0), now)).toMatch(/12:00\s?PM/);
+  });
+});
+
+describe("compact trigger label", () => {
+  const now = new Date(2030, 5, 15, 12, 0);
+
+  it("shows month, day and time without the weekday", () => {
+    const label = formatScheduleCompact(new Date(2030, 11, 25, 15, 45), now);
+    expect(label).toMatch(/Dec 25/);
+    expect(label).toMatch(/3:45\s?PM/);
+    expect(label).not.toMatch(/Wed|Tue|Thu|Mon|Fri|Sat|Sun/);
+  });
+
+  it("adds the year only for a different year", () => {
+    expect(formatScheduleCompact(new Date(2030, 11, 25, 9, 0), now)).not.toContain("2030");
+    expect(formatScheduleCompact(new Date(2031, 0, 1, 9, 0), now)).toContain("2031");
   });
 });
