@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
 import { LinksMenu } from "./LinksMenu";
+import { formatScheduleSummary } from "@/lib/schedule";
 import { SenderNameField } from "./SenderNameField";
 import {
   decryptFile,
@@ -33,15 +34,7 @@ function responseError(body: unknown): string {
 }
 
 function formatLocalTime(value: string): string {
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  }).format(new Date(value));
+  return formatScheduleSummary(new Date(value));
 }
 
 export function ManagementClient({ id }: { id: string }) {
