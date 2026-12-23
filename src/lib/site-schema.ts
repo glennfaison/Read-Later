@@ -7,6 +7,12 @@ export const organizationStructuredData = {
   name: "Letter for Later",
   url: SITE_URL,
   email: SUPPORT_EMAIL,
+  knowsAbout: [
+    "Encrypted timed messages",
+    "Private timed messages",
+    "Future messages",
+  ],
+  sameAs: ["https://github.com/glennfaison/letter-for-later"],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",

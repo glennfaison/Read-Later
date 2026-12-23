@@ -15,5 +15,11 @@ describe("homepage structured data", () => {
     expect(organizationStructuredData.contactPoint.email).toBe(
       "glennfaison@gmail.com",
     );
+    expect(organizationStructuredData.knowsAbout).toContain(
+      "Encrypted timed messages",
+    );
+    expect(organizationStructuredData.sameAs).toContain(
+      "https://github.com/glennfaison/letter-for-later",
+    );
   });
 });
