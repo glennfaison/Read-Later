@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import { ManagementClient } from "@/components/ManagementClient";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function ManageMessagePage({
   params,

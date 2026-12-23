@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
 import { CreationNotice, type CreatedMessage } from "./CreationNotice";
 import { ScheduleField } from "./ScheduleField";
@@ -159,7 +160,7 @@ export function HomeClient() {
       <section className="hero">
         <div className="hero-sparkle sparkle-one" aria-hidden="true">✦</div>
         <div className="hero-sparkle sparkle-two" aria-hidden="true">✧</div>
-        <p className="eyebrow">Make a moment worth waiting for</p>
+        <p className="eyebrow">Encrypted timed messages for moments that matter</p>
         <h1>Some words are<br /><span>better with a little time.</span></h1>
         <p className="hero-copy">
           Write a note for someone you care about. Pick the moment it opens.
@@ -262,6 +263,10 @@ export function HomeClient() {
 
       <footer className="site-footer">
         <span>Made for the moments that matter.</span>
+        <span>
+          <Link href="/about">About</Link> · <Link href="/contact">Contact</Link> ·{" "}
+          <Link href="/privacy">Privacy</Link>
+        </span>
         <span>🔐 End-to-end encrypted · No account needed</span>
       </footer>
     </main>
