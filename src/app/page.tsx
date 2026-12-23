@@ -12,13 +12,15 @@ export const metadata: Metadata = {
     "encrypted timed messages",
     "private timed messages",
     "future messages",
+    "birthday message for later",
+    "future message sharing",
   ],
   openGraph: {
     type: "website",
     url: SITE_URL,
     title: "Letter for Later — Encrypted timed messages",
     description:
-      "Create an encrypted timed message, choose when it unlocks, and share a private note for a moment worth waiting for.",
+      "Write a personal message now, choose when it unlocks, and share a link. Made for birthdays, milestones, and other future moments—not scheduled delivery or notifications.",
   },
 };
 

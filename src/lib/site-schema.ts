@@ -26,12 +26,12 @@ export const softwareApplicationStructuredData = {
   "@type": "SoftwareApplication",
   name: "Letter for Later",
   description:
-    "A web application for creating encrypted timed messages that unlock at a chosen future time.",
+    "An accountless web application for writing a personal message, encrypting it in the browser, and sharing a link that unlocks at a chosen future time. Made for birthdays, milestones, and other personal moments, not scheduled delivery or notifications.",
   url: SITE_URL,
   applicationCategory: "CommunicationApplication",
   operatingSystem: "Web browser",
   keywords:
-    "encrypted timed messages, private timed messages, future messages",
+    "encrypted timed messages, accountless future messages, birthday messages, milestone messages",
   browserRequirements: "A modern desktop or mobile web browser.",
   publisher: { "@id": `${SITE_URL}/#organization` },
 };

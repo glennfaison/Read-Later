@@ -261,6 +261,18 @@ export function HomeClient() {
         </div>
       </section>
 
+      <section className="fit-guide" aria-labelledby="fit-guide-title">
+        <p className="eyebrow">Choosing a message tool</p>
+        <h2 id="fit-guide-title">Is Letter for Later the right fit?</h2>
+        <p>
+          It&apos;s for people who want to write a personal note now and share a
+          link that reveals it on a chosen date, without accounts. It uses a
+          link and unlock time rather than scheduling email or chat delivery;
+          it won&apos;t send the message or confirm it was read.
+        </p>
+        <Link href="/about#who-its-for">Who it&apos;s for and how it compares</Link>
+      </section>
+
       <footer className="site-footer">
         <span>Made for the moments that matter.</span>
         <span>

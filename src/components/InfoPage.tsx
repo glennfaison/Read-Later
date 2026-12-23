@@ -22,6 +22,18 @@ export function InfoPage({ page }: { page: TrustPageName }) {
         {content.paragraphs.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
+        {"sections" in content &&
+          content.sections.map((section) => (
+            <section className="info-section" key={section.id} aria-labelledby={section.id}>
+              <h2 id={section.id}>{section.heading}</h2>
+              {section.items.map((item) => (
+                <div className="info-section-item" key={item.heading}>
+                  <h3>{item.heading}</h3>
+                  <p>{item.body}</p>
+                </div>
+              ))}
+            </section>
+          ))}
         {page === "contact" && (
           <p>
             Email: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
