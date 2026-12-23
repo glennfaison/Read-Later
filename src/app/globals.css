@@ -2003,6 +2003,253 @@ h2 {
   --rose-dark: #7f1f29;
   --code-bg: #e3ede1;
   --gold: #8a6818;
+
+  /* Bright festive background */
+  --christmas-bg: #ffffff;
+  --christmas-ornament-red: #c01e2c;
+  --christmas-ornament-green: #1e7a3c;
+  --christmas-ornament-gold: #c9a227;
+  --christmas-ribbon: #d0021b;
+  --christmas-envelope: #e31b23;
+  --christmas-envelope-flap: #b9151b;
+  --christmas-envelope-liner: #fde2e3;
+  --christmas-bow: #c01e2c;
+  --christmas-holly: #14532d;
+}
+
+[data-card-theme="christmas"] .christmas-envelope {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto 14px;
+  font-size: 15px;
+}
+
+/* Envelope body - a bright white card folded into an envelope shape. */
+[data-card-theme="christmas"] .christmas-envelope-body {
+  position: relative;
+  background: var(--christmas-bg);
+  border: 6px solid var(--christmas-envelope);
+  border-bottom: 10px solid var(--christmas-envelope);
+  border-radius: 0 0 10px 10px;
+  padding: 26px 22px 22px;
+  box-shadow: 0 10px 24px color-mix(in srgb, black 18%, transparent);
+  overflow: hidden;
+}
+
+/* The triangular flap that closes the envelope. */
+[data-card-theme="christmas"] .christmas-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0, 100% 42%, 100% 100%, 0 100%, 0 42%);
+  background: var(--christmas-envelope-flap);
+  border-top: 6px solid var(--christmas-envelope);
+  z-index: 2;
+}
+
+/* Ribbon band across the envelope front. */
+[data-card-theme="christmas"] .christmas-envelope-ribbon {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 14px;
+  height: 100%;
+  background: var(--christmas-ribbon);
+  transform: translatex(-50%);
+  z-index: 3;
+  box-shadow: inset -1px 0 0 color-mix(in srgb, black 20%, transparent),
+    inset 1px 0 0 color-mix(in srgb, black 10%, transparent);
+}
+
+/* Bow on the ribbon. */
+[data-card-theme="christmas"] .christmas-envelope-ribbon::before,
+[data-card-theme="christmas"] .christmas-envelope-ribbon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translatex(-50%);
+  background: var(--christmas-bow);
+  border-radius: 50% 50% 0 0;
+  z-index: 4;
+}
+[data-card-theme="christmas"] .christmas-envelope-ribbon::before {
+  top: 10px;
+  width: 34px;
+  height: 30px;
+  box-shadow: 14px 0 0 var(--christmas-bow);
+}
+[data-card-theme="christmas"] .christmas-envelope-ribbon::after {
+  top: 34px;
+  width: 34px;
+  height: 18px;
+  border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  box-shadow: 14px 0 0 var(--christmas-bow);
+}
+
+/* Knot at centre of bow. */
+[data-card-theme="christmas"] .christmas-envelope-ribbon::after {
+  z-index: 5;
+  background: var(--christmas-ornament-gold);
+  width: 14px;
+  height: 14px;
+  top: 18px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+/* Ornament baubles hanging around the card. */
+[data-card-theme="christmas"] .christmas-ornaments {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+[data-card-theme="christmas"] .christmas-bauble {
+  position: absolute;
+  border-radius: 50%;
+  border: 4px solid var(--christmas-ornament-gold);
+  box-shadow: 0 6px 12px color-mix(in srgb, black 15%, transparent);
+  z-index: 0;
+}
+
+[data-card-theme="christmas"] .christmas-bauble.red {
+  background: var(--christmas-ornament-red);
+}
+[data-card-theme="christmas"] .christmas-bauble.green {
+  background: var(--christmas-ornament-green);
+}
+[data-card-theme="christmas"] .christmas-bauble.gold {
+  background: var(--christmas-ornament-gold);
+  border-color: var(--christmas-ornament-red);
+}
+
+/* Holly leaves tucked behind baubles. */
+[data-card-theme="christmas"] .christmas-holly {
+  position: absolute;
+  border-radius: 50% 50% 0 50%;
+  background: var(--christmas-holly);
+  opacity: 0.9;
+  z-index: 0;
+}
+
+/* Scatter decorations around the envelope: baubles top-left, top-right,
+   bottom-left, bottom-right, plus holly sprigs. */
+[data-card-theme="christmas"] .christmas-bauble--tl {
+  top: -14px;
+  left: -14px;
+  width: 34px;
+  height: 34px;
+}
+[data-card-theme="christmas"] .christmas-bauble--tr {
+  top: -14px;
+  right: -14px;
+  width: 30px;
+  height: 30px;
+}
+[data-card-theme="christmas"] .christmas-bauble--bl {
+  bottom: -14px;
+  left: -10px;
+  width: 30px;
+  height: 30px;
+}
+[data-card-theme="christmas"] .christmas-bauble--br {
+  bottom: -14px;
+  right: -10px;
+  width: 34px;
+  height: 34px;
+}
+[data-card-theme="christmas"] .christmas-bauble--c {
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+}
+
+[data-card-theme="christmas"] .christmas-holly--tl {
+  top: -26px;
+  left: 6px;
+  width: 26px;
+  height: 20px;
+  transform: rotate(-16deg);
+}
+[data-card-theme="christmas"] .christmas-holly--tr {
+  top: -22px;
+  right: 8px;
+  width: 24px;
+  height: 18px;
+  transform: rotate(16deg);
+}
+[data-card-theme="christmas"] .christmas-holly--bl {
+  bottom: -22px;
+  left: 10px;
+  width: 22px;
+  height: 18px;
+  transform: rotate(-20deg);
+}
+[data-card-theme="christmas"] .christmas-holly--br {
+  bottom: -22px;
+  right: 12px;
+  width: 26px;
+  height: 20px;
+  transform: rotate(22deg);
+}
+
+[data-card-theme="christmas"] .christmas-envelope-body p,
+[data-card-theme="christmas"] .christmas-envelope-body h1,
+[data-card-theme="christmas"] .christmas-envelope-body .eyebrow {
+  text-align: center;
+}
+
+[data-card-theme="christmas"] .christmas-envelope-body .eyebrow {
+  color: var(--christmas-envelope);
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+[data-card-theme="christmas"] .christmas-envelope-body h1 {
+  color: var(--ink);
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+
+[data-card-theme="christmas"] .christmas-envelope-body .message-content {
+  border: 0;
+  padding: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ink);
+  text-align: left;
+}
+
+[data-card-theme="christmas"] .christmas-envelope-body .message-content p {
+  margin: 0 0 12px;
+}
+[data-card-theme="christmas"] .christmas-envelope-body .message-content p:last-child {
+  margin-bottom: 0;
+}
+
+[data-card-theme="christmas"] .christmas-envelope-body .revealed-signature {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--christmas-envelope);
+}
+
+[data-card-theme="christmas"] .christmas-envelope-body .revealed-footer {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink-soft);
 }
 
 [data-card-theme="new-year"] {
@@ -2037,6 +2284,16 @@ h2 {
     --rose-dark: #f7b9be;
     --code-bg: #22382a;
     --gold: #e0bd6a;
+    --christmas-bg: #0b1a10;
+    --christmas-ornament-red: #e0313f;
+    --christmas-ornament-green: #4ade80;
+    --christmas-ornament-gold: #fbbf24;
+    --christmas-ribbon: #f43f5e;
+    --christmas-envelope: #dc2626;
+    --christmas-envelope-flap: #b91c1c;
+    --christmas-envelope-liner: #fde2e3;
+    --christmas-bow: #f43f5e;
+    --christmas-holly: #4ade80;
   }
 
   [data-card-theme="new-year"] {

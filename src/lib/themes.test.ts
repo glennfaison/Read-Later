@@ -50,6 +50,18 @@ describe("card themes", () => {
     expect(markup).toContain(`data-card-theme="${theme}"`);
   });
 
+  it("renders the christmas theme in a styled envelope", async () => {
+    const opened = await roundTrip(createMessagePayload({ ...base, theme: "christmas" }));
+    const markup = renderToStaticMarkup(createElement(MessageCard, opened));
+    expect(markup).toContain('data-card-theme="christmas"');
+    expect(markup).toContain("christmas-envelope");
+    expect(markup).toContain("christmas-envelope-body");
+    expect(markup).toContain("christmas-envelope-ribbon");
+    expect(markup).toContain("christmas-bauble");
+    expect(markup).toContain("christmas-holly");
+    expect(markup).toContain(base.html);
+  });
+
   it.each(["<style>", "constructor", 7, null])(
     "falls back to neutral for the unknown value %s",
     async (theme) => {
