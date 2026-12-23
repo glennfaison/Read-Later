@@ -30,8 +30,7 @@ export function SenderNameField({ value, onChange, disabled = false }: Props) {
         onChange={(event) => onChange(event.currentTarget.value)}
       />
       <p className="field-hint" id="sender-name-hint">
-        Anyone with the Share Link will see this after the note opens. Leave it
-        blank to stay anonymous.
+        Shown to anyone with the Share Link. Blank = anonymous.
       </p>
     </div>
   );
