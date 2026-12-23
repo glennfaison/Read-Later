@@ -17,6 +17,12 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). RustFS's local console is at [http://localhost:9001](http://localhost:9001), using the S3 credentials in `.env`. Local credentials are for development only.
 
+## Public information for agents and crawlers
+
+The production homepage negotiates `Accept: text/markdown` and serves a Markdown overview while preserving HTML for browser requests. Unknown public paths requested as Markdown receive an HTTP 404 with a Markdown explanation and links to the product guide and sitemap. The public agent instructions are at `/llms.txt`; they explain appropriate use, consent boundaries, and that there is no documented public creation API. The XML sitemap is at `/sitemap.xml`, and crawler rules are at `/robots.txt`.
+
+The public `/about`, `/contact`, and `/privacy` pages describe the product, contact channel, encryption model, and retention behavior. Update `SITE_CONTENT_LAST_MODIFIED` in `src/lib/site-config.ts` when these public pages materially change.
+
 PostgreSQL is published on port `5433` to avoid conflicts with an existing local PostgreSQL service on `5432`. If you already have a `.env.development`, copy `.env` to `.env.development.local` so Next.js uses the local services during development.
 
 The browser encrypts attachments before uploading directly to private object storage. Local development uses RustFS through the S3-compatible adapter. On Vercel, connect a **private** Blob store to the project’s Preview and Production environments and set `STORAGE_PROVIDER=vercel-blob`; Vercel supplies the store ID and short-lived OIDC credentials. Do not add a long-lived Blob read-write token. The Vercel adapter issues path-scoped, short-lived upload and download URLs and limits encrypted uploads to the attachment size cap.
