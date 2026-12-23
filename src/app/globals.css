@@ -2081,61 +2081,23 @@ h2 {
   }
 }
 
-.theme-picker fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.theme-picker legend {
-  margin-bottom: 8px;
-  padding: 0;
-}
-
 .theme-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  margin-top: 0;
 }
 
-.theme-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 20px;
-  background: var(--field);
-  color: var(--ink-soft);
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.theme-option:has(input:checked) {
-  border-color: var(--rose);
-  background: var(--rose-light);
-  color: var(--rose-dark);
-}
-
-.theme-option input {
-  margin: 0;
-  accent-color: var(--rose);
-}
-
-.theme-picker fieldset:disabled .theme-option {
+.theme-options .preset-chip:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.theme-picker details {
-  margin-top: 10px;
-  color: var(--ink-soft);
-  font-size: 12px;
-}
-
-.theme-picker summary {
+.preview-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-faint);
   cursor: pointer;
+  font-size: 11px;
+  text-decoration: underline;
 }
 
 .theme-preview {
