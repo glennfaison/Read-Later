@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Letter for Later — A note from the future",
+  metadataBase: new URL("https://letter-for-later.vercel.app"),
+  title: "Letter for Later — Encrypted timed messages",
   description:
-    "Write a heartfelt message, choose when it opens, and share a little moment worth waiting for.",
+    "Create an encrypted timed message, choose when it unlocks, and share a private note for a moment worth waiting for.",
   applicationName: "Letter for Later",
   referrer: "no-referrer",
 };
