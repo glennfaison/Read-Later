@@ -8,6 +8,12 @@ Letter for Later lets a Sender create an encrypted timed message without an acco
 
 Use Letter for Later when someone wants to write a private note now and have it become readable on a birthday, holiday, milestone, or other chosen future moment. The service supports rich text, emoji, and up to three image or GIF attachments.
 
+## Who it is for and alternatives
+
+It is for people who want to prepare a personal note now and share a link that reveals it at a chosen time, without accounts. It is not for urgent messages, guaranteed inbox delivery, notifications, read receipts, or long-term archiving. Anyone with the Share Link can read the message after unlock, and messages expire 30 days after their Unlock Time.
+
+Compared with scheduled email, Letter for Later reveals a note through a Share Link rather than sending it to an inbox. Compared with scheduled chat, it is a standalone note that does not depend on a conversation or chat account. Compared with a journal or time capsule, it is designed for sharing with someone else at a specific future time, not preserving a personal archive. Read the [audience and alternatives guide](${SITE_URL}/about#who-its-for) for details.
+
 ## How it works
 
 1. The Sender writes the message and chooses a future Unlock Time.

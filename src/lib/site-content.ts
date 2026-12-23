@@ -10,6 +10,40 @@ export const trustPages = {
       "Message content is encrypted in the Sender's browser before upload. The decryption key is kept in the link fragment, which browsers do not send in ordinary HTTP requests. The server stores ciphertext and the information needed to control the Unlock Time and manage the message. A separate secret Management Link lets the Sender edit before unlock or delete the message while it remains available.",
       "Letter for Later is a small, focused service rather than a messaging network: it does not promise delivery, recipient identity, read receipts, or account-based recovery. The Sender is responsible for sharing the correct link and keeping the separate Management Link safe. For service questions or feedback, visit the Contact page.",
     ],
+    sections: [
+      {
+        id: "who-its-for",
+        heading: "Who it's for",
+        items: [
+          {
+            heading: "A personal message for a future moment",
+            body: "Letter for Later suits someone who wants to write a birthday wish, holiday greeting, milestone note, or words of encouragement now and let another person open it at a chosen time. The Sender shares the Share Link themselves; neither person needs an account, and the Recipient is not identified by the service.",
+          },
+          {
+            heading: "A link is enough; delivery guarantees are not",
+            body: "It works best when the Sender and Recipient are comfortable using a link and the Recipient can return to it after the Unlock Time. It is not a fit for urgent communication, guaranteed inbox delivery, read receipts, or long-term archiving. Anyone with the Share Link can read the message after unlock, and the message expires 30 days after its scheduled Unlock Time.",
+          },
+        ],
+      },
+      {
+        id: "how-it-compares",
+        heading: "How it compares to other ways to send a message",
+        items: [
+          {
+            heading: "Scheduled email",
+            body: "Choose scheduled email when inbox delivery at a chosen time is the goal. Letter for Later instead makes an encrypted note available through a Share Link at its Unlock Time. It does not send an email, notify the Recipient, or confirm delivery.",
+          },
+          {
+            heading: "Scheduled chat messages",
+            body: "Choose a scheduled chat message when the message belongs in an existing conversation and the messaging service's delivery features matter. Letter for Later is a standalone, accountless note that can be shared through a channel of the Sender's choice; it does not connect to a chat account or provide delivery or read receipts.",
+          },
+          {
+            heading: "Digital time capsules and journals",
+            body: "Choose a journal or time-capsule service when the priority is collecting memories for yourself or preserving them over time. Letter for Later is focused on sharing a note with someone else for a specific future Unlock Time, with repeat reads after it opens and automatic expiration 30 days later.",
+          },
+        ],
+      },
+    ],
   },
   contact: {
     eyebrow: "Get in touch",

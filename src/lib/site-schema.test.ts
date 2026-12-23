@@ -8,6 +8,13 @@ describe("homepage structured data", () => {
   it("provides the application identity and organization contact email", () => {
     expect(softwareApplicationStructuredData["@type"]).toBe("SoftwareApplication");
     expect(softwareApplicationStructuredData.name).toBe("Letter for Later");
+    expect(softwareApplicationStructuredData.description).toContain(
+      "accountless web application",
+    );
+    expect(softwareApplicationStructuredData.description).toContain("birthdays");
+    expect(softwareApplicationStructuredData.description).toContain(
+      "not scheduled delivery or notifications",
+    );
     expect(softwareApplicationStructuredData.url).toBe(
       "https://letter-for-later.vercel.app",
     );
