@@ -3,16 +3,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
+import { LinksMenu } from "./LinksMenu";
+import { formatScheduleSummary } from "@/lib/schedule";
+import { SenderNameField } from "./SenderNameField";
+import { ThemePicker } from "./ThemePicker";
 import {
   decryptFile,
   decryptText,
   copyToArrayBuffer,
+  createMessagePayload,
   encryptFile,
   encryptText,
   validateMessagePayload,
 } from "@/lib/crypto";
 import { isSupportedImageType, sanitizeMessageHtml } from "@/lib/content";
-import { MAX_ATTACHMENT_BYTES } from "@/lib/message-rules";
+import { MAX_ATTACHMENT_BYTES, normalizeSenderName } from "@/lib/message-rules";
+import { DEFAULT_CARD_THEME, type CardTheme } from "@/lib/themes";
 import { useUrlFragment } from "@/lib/use-url-fragment";
 
 type Status = "loading" | "ready" | "error" | "deleted";
@@ -30,15 +36,7 @@ function responseError(body: unknown): string {
 }
 
 function formatLocalTime(value: string): string {
-  return new Intl.DateTimeFormat(undefined, {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZoneName: "short",
-  }).format(new Date(value));
+  return formatScheduleSummary(new Date(value));
 }
 
 export function ManagementClient({ id }: { id: string }) {
@@ -52,6 +50,8 @@ export function ManagementClient({ id }: { id: string }) {
   const [status, setStatus] = useState<Status>("loading");
   const [unlockAt, setUnlockAt] = useState("");
   const [html, setHtml] = useState("");
+  const [sender, setSender] = useState("");
+  const [theme, setTheme] = useState<CardTheme>(DEFAULT_CARD_THEME);
   const [attachments, setAttachments] = useState<DraftAttachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -113,6 +113,8 @@ export function ManagementClient({ id }: { id: string }) {
         setUnlockAt(body.unlockAt as string);
         setNow(Date.now());
         setHtml(sanitizeMessageHtml(payload.html));
+        setSender(payload.sender ?? "");
+        setTheme(payload.theme ?? DEFAULT_CARD_THEME);
         setAttachments(draftAttachments);
         setStatus("ready");
       })
@@ -145,6 +147,8 @@ export function ManagementClient({ id }: { id: string }) {
     setError("");
     setNotice("");
     try {
+      // Validate the sign-off before uploading anything.
+      normalizeSenderName(sender);
       const savedAttachments: DraftAttachment[] = [];
       for (const attachment of attachments) {
         if (!attachment.file) {
@@ -182,11 +186,9 @@ export function ManagementClient({ id }: { id: string }) {
 
       const encryptedPayload = await encryptText(
         key,
-        JSON.stringify({
-          version: 1,
-          html,
-          attachments: savedAttachments.map(({ id, name, type }) => ({ id, name, type })),
-        }),
+        JSON.stringify(
+          createMessagePayload({ html, attachments: savedAttachments, sender, theme }),
+        ),
       );
       const response = await fetch(`/api/messages/${id}/manage`, {
         method: "PUT",
@@ -216,7 +218,7 @@ export function ManagementClient({ id }: { id: string }) {
     } finally {
       setSubmitting(false);
     }
-  }, [attachments, html, id, key, token, unlockAt]);
+  }, [attachments, html, id, key, sender, theme, token, unlockAt]);
 
   const removeMessage = useCallback(async () => {
     if (!token) return;
@@ -247,6 +249,9 @@ export function ManagementClient({ id }: { id: string }) {
 
   return (
     <main className="recipient-page management-page">
+      <div className="links-corner">
+        <LinksMenu />
+      </div>
       <Link className="brand recipient-brand" href="/">
         <span className="brand-mark" aria-hidden="true">◷</span>
         <span>Letter for Later</span>
@@ -309,7 +314,20 @@ export function ManagementClient({ id }: { id: string }) {
               submitLabel="Save changes"
               submitting={submitting}
               disabled={unlocked}
-            />
+            >
+              <SenderNameField
+                value={sender}
+                onChange={setSender}
+                disabled={unlocked || submitting}
+              />
+              <ThemePicker
+                value={theme}
+                onChange={setTheme}
+                html={html}
+                sender={sender}
+                disabled={unlocked || submitting}
+              />
+            </MessageComposer>
             {error && <p className="form-error" role="alert">{error}</p>}
             {notice && <p className="save-notice" role="status">{notice}</p>}
             <div className="manage-actions">

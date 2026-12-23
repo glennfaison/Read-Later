@@ -36,6 +36,18 @@ _Avoid_: Timer, waiting screen
 An image or GIF included with a Timed Message.
 _Avoid_: Document, file
 
+**Saved Messages**:
+The Share Link + Management Link pairs for Timed Messages created in this browser, kept in this browser automatically and listed under the Links button. It stores only the link secrets and display metadata (no message content), has no account or sync, and is erased if browser data is cleared. Removing an entry only forgets the links locally; it never deletes the Timed Message.
+_Avoid_: Inbox, history, account, backup
+
+**Sender Attribution**:
+An optional short display name or sign-off the Sender adds to a Timed Message. It lives only inside the encrypted message content, is shown to anyone with the Share Link after Reveal, and is not an account or a named Recipient.
+_Avoid_: Author, profile, username
+
+**Card Theme**:
+An optional curated visual style for a revealed Timed Message (Classic, Christmas, New Year or Valentine). It lives only inside the encrypted message content, applies after Reveal and never to the Countdown, and defaults to the neutral Classic design.
+_Avoid_: Template, skin, custom CSS
+
 **Reveal**:
 The transition from showing a Countdown to showing the decrypted Timed Message and its Attachments.
 _Avoid_: Delivery, opening

@@ -1,35 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useRef, useState } from "react";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
-import { ShareLinks } from "./ShareLinks";
+import { CreationNotice, type CreatedMessage } from "./CreationNotice";
+import { ScheduleField } from "./ScheduleField";
+import { SiteHeader } from "./SiteHeader";
+import { SenderNameField } from "./SenderNameField";
+import { ThemePicker } from "./ThemePicker";
 import {
   createEncryptionKey,
   copyToArrayBuffer,
+  createMessagePayload,
   encodeBase64Url,
   encryptFile,
   encryptText,
   hashCapabilityToken,
 } from "@/lib/crypto";
-import { MAX_ATTACHMENT_BYTES } from "@/lib/message-rules";
-
-type CreatedMessage = {
-  shareUrl: string;
-  managementUrl: string;
-  unlockAt: Date;
-};
-
-function nextFestiveDate(month: number, day: number): string {
-  const now = new Date();
-  let year = now.getFullYear();
-  let date = new Date(year, month - 1, day, 12, 0, 0, 0);
-  if (date.getTime() <= now.getTime()) {
-    year += 1;
-    date = new Date(year, month - 1, day, 12, 0, 0, 0);
-  }
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T12:00`;
-}
+import { MAX_ATTACHMENT_BYTES, normalizeSenderName } from "@/lib/message-rules";
+import { buildManagementUrl, buildShareUrl } from "@/lib/saved-messages";
+import { DEFAULT_CARD_THEME, type CardTheme } from "@/lib/themes";
+import { isFutureUnlock, parseLocalValue } from "@/lib/schedule";
+import { useSavedMessages } from "@/lib/use-saved-messages";
 
 function jsonResponseError(body: unknown): string {
   if (
@@ -47,18 +38,30 @@ export function HomeClient() {
   const [html, setHtml] = useState("<p></p>");
   const [attachments, setAttachments] = useState<DraftAttachment[]>([]);
   const [unlockAt, setUnlockAt] = useState("");
+  const [sender, setSender] = useState("");
+  const [theme, setTheme] = useState<CardTheme>(DEFAULT_CARD_THEME);
   const [sendNow, setSendNow] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [scheduleInvalid, setScheduleInvalid] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [created, setCreated] = useState<CreatedMessage | null>(null);
+  const [notices, setNotices] = useState<CreatedMessage[]>([]);
+  // Bumping the key remounts the composer, giving the Sender a blank form.
+  const [composerKey, setComposerKey] = useState(0);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const { entries: savedEntries, save: saveEntry } = useSavedMessages();
 
   async function createMessage() {
     setSubmitting(true);
     setError("");
     try {
-      if (!sendNow && (!unlockAt || new Date(unlockAt).getTime() <= Date.now())) {
-        throw new Error("Choose a future unlock time or explicitly select Send now.");
+      if (!sendNow && !isFutureUnlock(unlockAt)) {
+        setScheduleInvalid(true);
+        setScheduleOpen(true);
+        throw new Error("Choose a future time for it to open, or select Send now.");
       }
+      // Validate the sign-off before anything is created on the server.
+      normalizeSenderName(sender);
       const key = createEncryptionKey();
       const managementToken = encodeBase64Url(crypto.getRandomValues(new Uint8Array(32)));
       const managementTokenHash = await hashCapabilityToken(managementToken);
@@ -74,7 +77,7 @@ export function HomeClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          unlockAt: sendNow ? null : new Date(unlockAt).toISOString(),
+          unlockAt: sendNow ? null : parseLocalValue(unlockAt)?.toISOString(),
           sendNow,
           managementTokenHash,
           attachments: attachmentDescriptors,
@@ -104,11 +107,7 @@ export function HomeClient() {
         }),
       );
 
-      const payload = {
-        version: 1,
-        html,
-        attachments: attachments.map(({ id, name, type }) => ({ id, name, type })),
-      };
+      const payload = createMessagePayload({ html, attachments, sender, theme });
       const encryptedPayload = await encryptText(key, JSON.stringify(payload));
       const completeResponse = await fetch(`/api/messages/${createResult.id}/complete`, {
         method: "POST",
@@ -121,13 +120,27 @@ export function HomeClient() {
       const completeResult = await completeResponse.json();
       if (!completeResponse.ok) throw new Error(jsonResponseError(completeResult));
 
-      const shareUrl = `${window.location.origin}/m/${createResult.id}#key=${encodeURIComponent(key)}`;
-      const managementUrl = `${window.location.origin}/manage/${createResult.id}#token=${encodeURIComponent(managementToken)}&key=${encodeURIComponent(key)}`;
-      setCreated({
-        shareUrl,
-        managementUrl,
+      const links = { id: createResult.id as string, key, token: managementToken };
+      const notice: CreatedMessage = {
+        ...links,
+        shareUrl: buildShareUrl(window.location.origin, links),
+        managementUrl: buildManagementUrl(window.location.origin, links),
         unlockAt: new Date(createResult.unlockAt),
-      });
+      };
+      // Remember the link pair on this device right away; the Sender can find
+      // it again under Links without having to opt in.
+      saveEntry({ ...links, unlockAt: notice.unlockAt });
+      // Keep the Sender in the writing flow: show a dismissible notice and
+      // hand back a blank composer instead of replacing the form.
+      setNotices((current) => [notice, ...current]);
+      setHtml("<p></p>");
+      setAttachments([]);
+      setUnlockAt("");
+      setSender("");
+      setTheme(DEFAULT_CARD_THEME);
+      setSendNow(false);
+      setScheduleOpen(false);
+      setComposerKey((value) => value + 1);
     } catch (caught) {
       setError(
         caught instanceof Error
@@ -141,13 +154,7 @@ export function HomeClient() {
 
   return (
     <main className="page-shell">
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="Letter for Later home">
-          <span className="brand-mark" aria-hidden="true">◷</span>
-          <span>Letter for Later</span>
-        </Link>
-        <span className="header-note">A little note from the future</span>
-      </header>
+      <SiteHeader />
 
       <section className="hero">
         <div className="hero-sparkle sparkle-one" aria-hidden="true">✦</div>
@@ -163,93 +170,75 @@ export function HomeClient() {
         </div>
       </section>
 
+      {notices.length > 0 && (
+        <div className="notice-stack">
+          {notices.map((notice) => (
+            <CreationNotice
+              key={notice.id}
+              message={notice}
+              saved={savedEntries.some((entry) => entry.id === notice.id)}
+              onDismiss={() => {
+                setNotices((current) => current.filter((item) => item.id !== notice.id));
+                titleRef.current?.focus();
+              }}
+            />
+          ))}
+        </div>
+      )}
+
       <section className="compose-card" aria-labelledby="compose-title">
-        {!created ? (
-          <>
-            <div className="card-heading">
-              <span className="step-badge">01</span>
-              <div>
-                <p className="eyebrow">Your note</p>
-                <h2 id="compose-title">Write from the heart</h2>
-              </div>
-            </div>
-            <MessageComposer
-              html={html}
-              onHtmlChange={setHtml}
-              attachments={attachments}
-              onAttachmentsChange={setAttachments}
-              onSubmit={() => void createMessage()}
-              submitLabel="Create my timed message"
-              submitting={submitting}
-            >
-              <section className="unlock-picker">
-                <div className="field-label-row">
-                  <label className="field-label" htmlFor="unlock-at">When should it open?</label>
-                  <span className="timezone-hint">Your local time</span>
-                </div>
-                <input
-                  id="unlock-at"
-                  className="date-input"
-                  type="datetime-local"
-                  value={unlockAt}
-                  disabled={sendNow || submitting}
-                  onChange={(event) => {
-                    setUnlockAt(event.currentTarget.value);
-                    setSendNow(false);
-                  }}
-                  required={!sendNow}
-                  aria-describedby="timezone-description"
-                />
-                <p className="field-hint" id="timezone-description">
-                  Recipients will see this moment in their own local timezone.
-                </p>
-                <div className="preset-row" aria-label="Festive date presets">
-                  <button
-                    type="button"
-                    className="preset-chip"
-                    onClick={() => {
-                      setUnlockAt(nextFestiveDate(12, 25));
-                      setSendNow(false);
-                    }}
-                  >
-                    🎄 Christmas
-                  </button>
-                  <button
-                    type="button"
-                    className="preset-chip"
-                    onClick={() => {
-                      setUnlockAt(nextFestiveDate(1, 1));
-                      setSendNow(false);
-                    }}
-                  >
-                    ✨ New Year
-                  </button>
-                  <button
-                    type="button"
-                    className={sendNow ? "preset-chip preset-chip-active" : "preset-chip"}
-                    onClick={() => {
-                      setSendNow(true);
-                      setUnlockAt("");
-                    }}
-                  >
-                    Send now
-                  </button>
-                </div>
-              </section>
-            </MessageComposer>
-            {error && <p className="form-error submission-error" role="alert">{error}</p>}
-            <p className="privacy-footnote">
-              🔒 Your message is encrypted in your browser. No account needed.
-            </p>
-          </>
-        ) : (
-          <ShareLinks
-            shareUrl={created.shareUrl}
-            managementUrl={created.managementUrl}
-            unlockAt={created.unlockAt}
+        <div className="card-heading">
+          <span className="step-badge">01</span>
+          <div>
+            <p className="eyebrow">Your note</p>
+            <h2 id="compose-title" ref={titleRef} tabIndex={-1}>Write from the heart</h2>
+          </div>
+        </div>
+        <MessageComposer
+          key={composerKey}
+          html={html}
+          onHtmlChange={setHtml}
+          attachments={attachments}
+          onAttachmentsChange={setAttachments}
+          onSubmit={() => void createMessage()}
+          submitLabel="Create my timed message"
+          submitting={submitting}
+          actions={
+            <ScheduleField
+              unlockAt={unlockAt}
+              sendNow={sendNow}
+              open={scheduleOpen}
+              onOpenChange={setScheduleOpen}
+              invalid={scheduleInvalid}
+              disabled={submitting}
+              onChange={(value) => {
+                setUnlockAt(value.unlockAt);
+                setSendNow(value.sendNow);
+                setScheduleInvalid(false);
+                setError("");
+              }}
+            />
+          }
+        >
+          <SenderNameField
+            value={sender}
+            onChange={setSender}
+            disabled={submitting}
           />
-        )}
+          <ThemePicker
+            value={theme}
+            onChange={setTheme}
+            html={html}
+            sender={sender}
+            disabled={submitting}
+          />
+        </MessageComposer>
+        {error && <p className="form-error submission-error" role="alert">{error}</p>}
+        <p className="privacy-footnote">
+          🔒 Encrypted in your browser. No account needed.
+        </p>
       </section>
+
 
       <section className="how-it-works" aria-label="How it works">
         <div className="how-item">

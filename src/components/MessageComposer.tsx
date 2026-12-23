@@ -26,6 +26,8 @@ type Props = {
   submitLabel: string;
   submitting: boolean;
   disabled?: boolean;
+  /** Extra buttons shown beside "Add image or GIF" (e.g. the schedule picker). */
+  actions?: ReactNode;
   children?: ReactNode;
 };
 
@@ -38,6 +40,7 @@ export function MessageComposer({
   submitLabel,
   submitting,
   disabled = false,
+  actions,
   children,
 }: Props) {
   const [fileError, setFileError] = useState("");
@@ -104,7 +107,6 @@ export function MessageComposer({
 
   return (
     <form className="composer" onSubmit={submit}>
-      {children}
       <div className="field-label-row">
         <label className="field-label" htmlFor="message-content">
           Your message
@@ -166,10 +168,14 @@ export function MessageComposer({
           >
             <span aria-hidden="true">＋</span> Add image or GIF
           </button>
+          {actions}
           <span className="field-hint">Up to 3 images · 10 MB each</span>
         </div>
       )}
       {fileError && <p className="form-error" role="alert">{fileError}</p>}
+      {/* Extra form fields follow the message so that writing is always the
+          first thing a Sender sees and does. */}
+      {children}
       <button
         type="submit"
         className="button button-primary composer-submit"
