@@ -31,13 +31,16 @@ describe("Markdown negotiation", () => {
     expect(homepage?.status).toBe(200);
     expect(homepage?.headers.get("Content-Type")).toContain("text/markdown");
     expect(homepage?.headers.get("Vary")).toBe("Accept");
-    expect(await homepage?.text()).toContain("Encrypted timed messages");
+    const body = await homepage?.text();
+    expect(body).toContain("Encrypted timed messages");
+    expect(body).toContain("scheduled email");
+    expect(body).toContain("https://letter-for-later.vercel.app/about#who-its-for");
 
     expect(missingPage?.status).toBe(404);
     expect(missingPage?.headers.get("Content-Type")).toContain("text/markdown");
-    const body = await missingPage?.text();
-    expect(body).toMatch(/\[[^\]]+\]\(https:\/\/letter-for-later\.vercel\.app\/(?:llms\.txt|sitemap\.xml)\)/);
-    expect(body?.length).toBeGreaterThanOrEqual(20);
+    const missingBody = await missingPage?.text();
+    expect(missingBody).toMatch(/\[[^\]]+\]\(https:\/\/letter-for-later\.vercel\.app\/(?:llms\.txt|sitemap\.xml)\)/);
+    expect(missingBody?.length).toBeGreaterThanOrEqual(20);
   });
 
   it("leaves known application routes to their existing handlers", () => {

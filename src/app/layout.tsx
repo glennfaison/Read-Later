@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://letter-for-later.vercel.app"),
   title: "Letter for Later — Encrypted timed messages",
   description:
-    "Create an encrypted timed message, choose when it unlocks, and share a private note for a moment worth waiting for.",
+    "Write a personal message now, choose when it unlocks, and share a link. Letter for Later is an accountless encrypted timed-message service for birthdays, milestones, and other future moments.",
   applicationName: "Letter for Later",
   referrer: "no-referrer",
 };
