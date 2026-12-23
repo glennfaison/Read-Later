@@ -321,13 +321,6 @@ a {
   gap: 13px;
 }
 
-.unlock-picker {
-  padding: 18px 19px 16px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--surface-sunken);
-}
-
 .field-label-row {
   display: flex;
   align-items: baseline;
@@ -342,13 +335,11 @@ a {
   font-weight: 700;
 }
 
-.timezone-hint,
 .character-count {
   color: var(--ink-faint);
   font-size: 11px;
 }
 
-.date-input,
 .text-input {
   width: 100%;
   min-height: 46px;
@@ -359,7 +350,6 @@ a {
   color: var(--ink);
 }
 
-.date-input:disabled,
 .text-input:disabled {
   color: var(--ink-faint);
   background: var(--surface-sunken);
@@ -650,8 +640,9 @@ a {
 
 .attachment-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   min-height: 34px;
 }
 
@@ -1287,10 +1278,6 @@ a {
     font-size: 21px;
   }
 
-  .unlock-picker {
-    padding: 14px;
-  }
-
   .how-it-works {
     align-items: flex-start;
     gap: 8px;
@@ -1498,7 +1485,6 @@ h2 {
 
 /* iOS zooms into inputs below 16px; keep touch typing steady. */
 @media (max-width: 680px) {
-  .date-input,
   .text-input,
   .emoji-search,
   .rich-editor {
@@ -2103,4 +2089,391 @@ h2 {
 .theme-preview {
   margin-top: 10px;
   font-size: 15px;
+}
+
+/* ==========================================================================
+   Schedule popover (open time) and themed calendar
+   ========================================================================== */
+.attachment-actions .button {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.attachment-actions .field-hint {
+  flex: 1 1 100%;
+  margin-top: 0;
+}
+
+.schedule-trigger {
+  min-width: 0;
+  gap: 7px;
+}
+
+.schedule-trigger span {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.schedule-trigger:not(.schedule-trigger-set):not(.schedule-trigger-invalid) {
+  color: var(--rose-dark);
+}
+
+.schedule-trigger-set {
+  border-color: color-mix(in srgb, var(--rose) 40%, var(--line-strong));
+  color: var(--ink);
+}
+
+.schedule-trigger-invalid {
+  border-color: var(--danger-text);
+  color: var(--danger-text);
+}
+
+.schedule-popover {
+  z-index: 50;
+  width: min(332px, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 18px 50px color-mix(in srgb, black 22%, transparent);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: popover-in 160ms var(--ease) both;
+}
+
+.schedule-popover:focus-visible {
+  outline: none;
+}
+
+.schedule-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.schedule-header strong {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.schedule-header span {
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.schedule-popover .preset-row {
+  margin-bottom: 6px;
+}
+
+.schedule-popover .rdp-root {
+  --rdp-accent-color: var(--rose);
+  --rdp-accent-background-color: var(--rose-light);
+  --rdp-day-height: 36px;
+  --rdp-day-width: auto;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-border-radius: 50%;
+  --rdp-selected-border: 2px solid var(--rose);
+  --rdp-nav_button-height: 32px;
+  --rdp-nav_button-width: 32px;
+  --rdp-nav-height: 36px;
+  --rdp-disabled-opacity: 0.35;
+  --rdp-today-color: var(--rose-dark);
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.schedule-popover .rdp-months,
+.schedule-popover .rdp-month,
+.schedule-popover .rdp-month_grid {
+  width: 100%;
+  max-width: none;
+}
+
+.schedule-popover .rdp-month_grid {
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.schedule-popover .rdp-weekday,
+.schedule-popover .rdp-day {
+  width: calc(100% / 7);
+  padding: 0;
+  text-align: center;
+}
+
+.schedule-popover .rdp-day_button {
+  margin: 0 auto;
+}
+
+.schedule-popover .rdp-month_caption {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.schedule-popover .rdp-weekday {
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.schedule-popover .rdp-chevron {
+  fill: var(--ink-soft);
+}
+
+.schedule-popover .rdp-button_previous:hover:not(:disabled),
+.schedule-popover .rdp-button_next:hover:not(:disabled),
+.schedule-popover .rdp-day_button:hover:not(:disabled) {
+  background: var(--rose-light);
+}
+
+.schedule-popover .rdp-selected {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.schedule-popover .rdp-selected .rdp-day_button {
+  border-color: var(--rose);
+  background: var(--rose);
+  color: var(--on-rose);
+}
+
+.schedule-popover .rdp-today:not(.rdp-selected) .rdp-day_button {
+  font-weight: 700;
+}
+
+/* Stays visible if the popover has to scroll on a short window. */
+.schedule-bottom {
+  position: sticky;
+  bottom: -14px;
+  margin: 8px -14px -14px;
+  padding: 0 14px 14px;
+  background: var(--paper);
+}
+
+.schedule-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.schedule-time-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.schedule-time-controls select {
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.schedule-meridiem {
+  display: flex;
+  margin-left: 2px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+}
+
+.schedule-meridiem button {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 0;
+  background: var(--field);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.schedule-meridiem button + button {
+  border-left: 1px solid var(--line-strong);
+}
+
+.schedule-meridiem .meridiem-active {
+  background: var(--rose);
+  color: var(--on-rose);
+}
+
+.schedule-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.schedule-summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.schedule-summary-error {
+  color: var(--danger-text);
+}
+
+.schedule-done {
+  width: auto;
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding: 0 24px;
+}
+
+/* On phones the schedule picker is a bottom sheet: a fixed, predictable spot
+   with room for the whole calendar, instead of squeezing above or below the
+   button. Larger screens keep the anchored popover. */
+@media (max-width: 680px) {
+  [data-radix-popper-content-wrapper]:has(> .schedule-popover) {
+    position: fixed !important;
+    inset: auto 10px max(10px, env(safe-area-inset-bottom)) 10px !important;
+    min-width: 0 !important;
+    transform: none !important;
+  }
+
+  .schedule-popover {
+    width: 100%;
+    max-height: min(88dvh, 600px);
+    box-shadow: 0 -12px 60px color-mix(in srgb, black 32%, transparent);
+  }
+}
+
+/* ==========================================================================
+   Phone compaction: keep each page's main task on one screen where possible
+   ========================================================================== */
+@media (max-width: 680px) {
+  /* Home: the card heading is decorative; keep it for assistive tech only. */
+  .compose-card > .card-heading {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    clip-path: inset(50%);
+  }
+
+  /* After creating a message the notice is the focus, not the headline. */
+  .hero:has(+ .notice-stack) {
+    display: none;
+  }
+
+  /* Secondary explainer: it stays on larger screens. */
+  .how-it-works {
+    display: none;
+  }
+
+  .hero {
+    padding: 16px 5px 14px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 7.8vw, 34px);
+  }
+
+  /* Shorter phones get a shorter starting editor; it grows as they type. */
+  .compose-card .rich-editor,
+  .manage-card .rich-editor {
+    min-height: clamp(100px, calc(100dvh - 700px), 150px);
+  }
+
+  .site-footer {
+    padding: 12px 0 14px;
+  }
+
+  .site-footer > span:last-child {
+    display: none;
+  }
+
+  .notice-actions .button,
+  .notice-manage-actions .button {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  /* Management page */
+  .recipient-page {
+    padding: 14px 13px 12px;
+  }
+
+  .recipient-brand {
+    margin-bottom: 12px;
+  }
+
+  .manage-card {
+    padding: 16px;
+  }
+
+  .manage-card .card-heading {
+    margin-bottom: 12px;
+  }
+
+  .manage-card .card-heading .eyebrow {
+    display: none;
+  }
+
+  .manage-card .step-badge {
+    width: 38px;
+    height: 38px;
+  }
+
+  .unlock-status {
+    margin-bottom: 12px;
+    padding: 8px 11px;
+  }
+
+  .manage-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .manage-actions p {
+    flex: 1;
+    margin: 0;
+  }
+}
+
+/* Label text inside a button must not pick up the icon-span styling. */
+.button .copy-label {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+@media (max-width: 680px) {
+  .notice-actions .button-whatsapp [aria-hidden="true"] {
+    display: none;
+  }
+}
+
+.notice-actions .button {
+  height: 44px;
+  min-height: 44px;
 }

@@ -30,7 +30,7 @@ export function CopyButton({ value, label, className = "button button-quiet", on
 
   return (
     <button type="button" className={className} onClick={() => void copy()}>
-      <span aria-live="polite">
+      <span className="copy-label" aria-live="polite">
         {status === "copied" ? "Copied" : status === "failed" ? "Couldn’t copy" : label}
       </span>
     </button>

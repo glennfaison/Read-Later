@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { CopyButton } from "./CopyButton";
-import { formatUnlockTime } from "@/lib/format-time";
+import { formatScheduleSummary } from "@/lib/schedule";
 
 export type CreatedMessage = {
   id: string;
@@ -67,7 +67,7 @@ export function CreationNotice({ message, saved, onDismiss }: Props) {
         <span className="notice-icon" aria-hidden="true">✓</span>
         <div className="notice-title">
           <strong id={titleId}>Timed message created</strong>
-          <span>Unlocks {formatUnlockTime(message.unlockAt)}</span>
+          <span>Unlocks {formatScheduleSummary(message.unlockAt)}</span>
         </div>
         <button
           type="button"
@@ -99,8 +99,7 @@ export function CreationNotice({ message, saved, onDismiss }: Props) {
         <div className="notice-manage notice-manage-saved">
           <p>
             <span aria-hidden="true">🔐</span> Both links are saved under{" "}
-            <strong>Links</strong> (top right) on this device. Keep the
-            management link private.
+            <strong>Links</strong> (top right). Keep the management link private.
           </p>
           <div className="notice-manage-actions">
             <CopyButton
