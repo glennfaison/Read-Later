@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MessageComposer, type DraftAttachment } from "./MessageComposer";
 import { LinksMenu } from "./LinksMenu";
 import { SenderNameField } from "./SenderNameField";
+import { ThemePicker } from "./ThemePicker";
 import {
   decryptFile,
   decryptText,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/crypto";
 import { isSupportedImageType, sanitizeMessageHtml } from "@/lib/content";
 import { MAX_ATTACHMENT_BYTES, normalizeSenderName } from "@/lib/message-rules";
+import { DEFAULT_CARD_THEME, type CardTheme } from "@/lib/themes";
 import { useUrlFragment } from "@/lib/use-url-fragment";
 
 type Status = "loading" | "ready" | "error" | "deleted";
@@ -56,6 +58,7 @@ export function ManagementClient({ id }: { id: string }) {
   const [unlockAt, setUnlockAt] = useState("");
   const [html, setHtml] = useState("");
   const [sender, setSender] = useState("");
+  const [theme, setTheme] = useState<CardTheme>(DEFAULT_CARD_THEME);
   const [attachments, setAttachments] = useState<DraftAttachment[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -118,6 +121,7 @@ export function ManagementClient({ id }: { id: string }) {
         setNow(Date.now());
         setHtml(sanitizeMessageHtml(payload.html));
         setSender(payload.sender ?? "");
+        setTheme(payload.theme ?? DEFAULT_CARD_THEME);
         setAttachments(draftAttachments);
         setStatus("ready");
       })
@@ -190,7 +194,7 @@ export function ManagementClient({ id }: { id: string }) {
       const encryptedPayload = await encryptText(
         key,
         JSON.stringify(
-          createMessagePayload({ html, attachments: savedAttachments, sender }),
+          createMessagePayload({ html, attachments: savedAttachments, sender, theme }),
         ),
       );
       const response = await fetch(`/api/messages/${id}/manage`, {
@@ -221,7 +225,7 @@ export function ManagementClient({ id }: { id: string }) {
     } finally {
       setSubmitting(false);
     }
-  }, [attachments, html, id, key, sender, token, unlockAt]);
+  }, [attachments, html, id, key, sender, theme, token, unlockAt]);
 
   const removeMessage = useCallback(async () => {
     if (!token) return;
@@ -321,6 +325,13 @@ export function ManagementClient({ id }: { id: string }) {
               <SenderNameField
                 value={sender}
                 onChange={setSender}
+                disabled={unlocked || submitting}
+              />
+              <ThemePicker
+                value={theme}
+                onChange={setTheme}
+                html={html}
+                sender={sender}
                 disabled={unlocked || submitting}
               />
             </MessageComposer>

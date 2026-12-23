@@ -11,6 +11,8 @@ import {
 } from "@/lib/crypto";
 import { isSupportedImageType, sanitizeMessageHtml } from "@/lib/content";
 import { useUrlFragment } from "@/lib/use-url-fragment";
+import type { CardTheme } from "@/lib/themes";
+import { MessageCard } from "./MessageCard";
 
 type RevealedAttachment = {
   id: string;
@@ -21,6 +23,7 @@ type RevealedAttachment = {
 type RevealedMessage = {
   html: string;
   sender?: string;
+  theme?: CardTheme;
   attachments: RevealedAttachment[];
 };
 
@@ -154,6 +157,7 @@ export function PublicMessage({ id }: { id: string }) {
       setMessage({
         html: sanitizeMessageHtml(payload.html),
         sender: payload.sender,
+        theme: payload.theme,
         attachments,
       });
       setStatus("revealed");
@@ -205,21 +209,7 @@ export function PublicMessage({ id }: { id: string }) {
           <div className="loading-state"><span className="spinner" />The moment is here. Opening your note...</div>
         )}
         {displayStatus === "revealed" && message && (
-          <article className="revealed-state">
-            <div className="revealed-flower" aria-hidden="true">✦</div>
-            <p className="eyebrow">Right on time</p>
-            <h1>A note for you</h1>
-            <div
-              className="message-content"
-              dangerouslySetInnerHTML={{ __html: message.html }}
-            />
-            {message.sender && (
-              <p className="revealed-signature">
-                <span className="visually-hidden">Signed: </span>
-                <span aria-hidden="true">— </span>
-                {message.sender}
-              </p>
-            )}
+          <MessageCard theme={message.theme} html={message.html} sender={message.sender}>
             {message.attachments.length > 0 && (
               <div className="revealed-attachments">
                 {message.attachments.map((attachment) => (
@@ -236,8 +226,7 @@ export function PublicMessage({ id }: { id: string }) {
                 ))}
               </div>
             )}
-            <p className="revealed-footer">A little moment, made just for you ♡</p>
-          </article>
+          </MessageCard>
         )}
         {displayStatus === "unavailable" && (
           <UnavailableState />
