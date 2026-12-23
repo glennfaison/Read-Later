@@ -44,6 +44,10 @@ _Avoid_: Inbox, history, account, backup
 An optional short display name or sign-off the Sender adds to a Timed Message. It lives only inside the encrypted message content, is shown to anyone with the Share Link after Reveal, and is not an account or a named Recipient.
 _Avoid_: Author, profile, username
 
+**Card Theme**:
+An optional curated visual style for a revealed Timed Message (Classic, Christmas, New Year or Valentine). It lives only inside the encrypted message content, applies after Reveal and never to the Countdown, and defaults to the neutral Classic design.
+_Avoid_: Template, skin, custom CSS
+
 **Reveal**:
 The transition from showing a Countdown to showing the decrypted Timed Message and its Attachments.
 _Avoid_: Delivery, opening

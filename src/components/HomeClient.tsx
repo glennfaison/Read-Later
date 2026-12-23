@@ -5,6 +5,7 @@ import { MessageComposer, type DraftAttachment } from "./MessageComposer";
 import { CreationNotice, type CreatedMessage } from "./CreationNotice";
 import { SiteHeader } from "./SiteHeader";
 import { SenderNameField } from "./SenderNameField";
+import { ThemePicker } from "./ThemePicker";
 import {
   createEncryptionKey,
   copyToArrayBuffer,
@@ -16,6 +17,7 @@ import {
 } from "@/lib/crypto";
 import { MAX_ATTACHMENT_BYTES, normalizeSenderName } from "@/lib/message-rules";
 import { buildManagementUrl, buildShareUrl } from "@/lib/saved-messages";
+import { DEFAULT_CARD_THEME, type CardTheme } from "@/lib/themes";
 import { useSavedMessages } from "@/lib/use-saved-messages";
 
 function nextFestiveDate(month: number, day: number): string {
@@ -46,6 +48,7 @@ export function HomeClient() {
   const [attachments, setAttachments] = useState<DraftAttachment[]>([]);
   const [unlockAt, setUnlockAt] = useState("");
   const [sender, setSender] = useState("");
+  const [theme, setTheme] = useState<CardTheme>(DEFAULT_CARD_THEME);
   const [sendNow, setSendNow] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -109,7 +112,7 @@ export function HomeClient() {
         }),
       );
 
-      const payload = createMessagePayload({ html, attachments, sender });
+      const payload = createMessagePayload({ html, attachments, sender, theme });
       const encryptedPayload = await encryptText(key, JSON.stringify(payload));
       const completeResponse = await fetch(`/api/messages/${createResult.id}/complete`, {
         method: "POST",
@@ -139,6 +142,7 @@ export function HomeClient() {
       setAttachments([]);
       setUnlockAt("");
       setSender("");
+      setTheme(DEFAULT_CARD_THEME);
       setSendNow(false);
       setComposerKey((value) => value + 1);
     } catch (caught) {
@@ -261,6 +265,13 @@ export function HomeClient() {
           <SenderNameField
             value={sender}
             onChange={setSender}
+            disabled={submitting}
+          />
+          <ThemePicker
+            value={theme}
+            onChange={setTheme}
+            html={html}
+            sender={sender}
             disabled={submitting}
           />
         </MessageComposer>

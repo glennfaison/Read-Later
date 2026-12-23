@@ -1986,3 +1986,159 @@ h2 {
     right: 14px;
   }
 }
+
+/* ==========================================================================
+   Card Themes
+   Each theme only re-points colour tokens inside the revealed card. The neutral
+   default has no rules, so it renders exactly as it did before themes existed.
+   ========================================================================== */
+.revealed-state:not([data-card-theme="neutral"]) {
+  padding: 22px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+[data-card-theme="christmas"] {
+  --paper: #f3f8f2;
+  --ink: #1f2e24;
+  --ink-soft: #44564a;
+  --line: #c5d8c4;
+  --rose: #a12a35;
+  --rose-dark: #7f1f29;
+  --code-bg: #e3ede1;
+  --gold: #8a6818;
+}
+
+[data-card-theme="new-year"] {
+  --paper: #f4f4fb;
+  --ink: #22233a;
+  --ink-soft: #4b4d68;
+  --line: #cfd0e6;
+  --rose: #4a3f99;
+  --rose-dark: #383075;
+  --code-bg: #e7e7f4;
+  --gold: #8a6818;
+}
+
+[data-card-theme="valentine"] {
+  --paper: #fff1f4;
+  --ink: #3a1e27;
+  --ink-soft: #694753;
+  --line: #f0c6d0;
+  --rose: #ab1f4d;
+  --rose-dark: #871739;
+  --code-bg: #fbe1e7;
+  --gold: #8a6818;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-card-theme="christmas"] {
+    --paper: #15241b;
+    --ink: #eef6ee;
+    --ink-soft: #bcd0bf;
+    --line: #31503b;
+    --rose: #f0959c;
+    --rose-dark: #f7b9be;
+    --code-bg: #22382a;
+    --gold: #e0bd6a;
+  }
+
+  [data-card-theme="new-year"] {
+    --paper: #171832;
+    --ink: #f0f0fc;
+    --ink-soft: #c2c3e0;
+    --line: #3a3c66;
+    --rose: #b9b0ff;
+    --rose-dark: #d2ccff;
+    --code-bg: #262850;
+    --gold: #e6c573;
+  }
+
+  [data-card-theme="valentine"] {
+    --paper: #2c151d;
+    --ink: #fdeef2;
+    --ink-soft: #ddbcc6;
+    --line: #5a2d3b;
+    --rose: #ff9ab5;
+    --rose-dark: #ffc0d1;
+    --code-bg: #42212c;
+    --gold: #e0bd6a;
+  }
+}
+
+/* Printed cards stay ink on paper, whatever the theme or colour scheme. */
+@media print {
+  .revealed-state[data-card-theme] {
+    --paper: #ffffff;
+    --ink: #1f1a1a;
+    --ink-soft: #444444;
+    --line: #cccccc;
+    --rose: #843743;
+    --rose-dark: #843743;
+    --code-bg: #f1f1f1;
+  }
+}
+
+.theme-picker fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.theme-picker legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.theme-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.theme-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--field);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.theme-option:has(input:checked) {
+  border-color: var(--rose);
+  background: var(--rose-light);
+  color: var(--rose-dark);
+}
+
+.theme-option input {
+  margin: 0;
+  accent-color: var(--rose);
+}
+
+.theme-picker fieldset:disabled .theme-option {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.theme-picker details {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.theme-picker summary {
+  cursor: pointer;
+}
+
+.theme-preview {
+  margin-top: 10px;
+  font-size: 15px;
+}

@@ -1,4 +1,5 @@
 import { normalizeSenderName } from "./message-rules";
+import { DEFAULT_CARD_THEME, resolveCardTheme, type CardTheme } from "./themes";
 
 export type EncryptedValue = {
   ciphertext: string;
@@ -15,24 +16,30 @@ export type MessagePayload = {
   }>;
   /** Optional Sender display name or sign-off; absent means anonymous. */
   sender?: string;
+  /** Card Theme; absent means the neutral default. */
+  theme?: CardTheme;
 };
 
 /**
  * Builds the plaintext payload that is encrypted in the browser. A blank
  * Sender attribution is omitted entirely, so anonymous messages are identical
- * to messages created before attribution existed.
+ * to messages created before attribution existed. The neutral Card Theme is
+ * likewise omitted.
  */
 export function createMessagePayload(input: {
   html: string;
   attachments: Array<{ id: string; name: string; type: string }>;
   sender?: string;
+  theme?: CardTheme;
 }): MessagePayload {
   const sender = normalizeSenderName(input.sender);
+  const theme = resolveCardTheme(input.theme);
   return {
     version: 1,
     html: input.html,
     attachments: input.attachments.map(({ id, name, type }) => ({ id, name, type })),
     ...(sender ? { sender } : {}),
+    ...(theme !== DEFAULT_CARD_THEME ? { theme } : {}),
   };
 }
 
@@ -201,10 +208,12 @@ export function validateMessagePayload(value: unknown): MessagePayload {
       throw new Error("This message content is invalid.");
     }
   }
+  const theme = resolveCardTheme("theme" in value ? value.theme : undefined);
   return {
     version: 1,
     html: value.html,
     attachments,
     ...(sender ? { sender } : {}),
+    ...(theme !== DEFAULT_CARD_THEME ? { theme } : {}),
   };
 }
