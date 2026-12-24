@@ -2037,15 +2037,13 @@ h2 {
   overflow: hidden;
 }
 
-/* The triangular flap that closes the envelope. */
+/* The open flap sits above the body, so it never covers the message. */
 [data-card-theme="christmas"] .christmas-envelope::before {
   content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(50% 0, 100% 42%, 100% 100%, 0 100%, 0 42%);
+  display: block;
+  height: 64px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
   background: var(--christmas-envelope-flap);
-  border-top: 6px solid var(--christmas-envelope);
-  z-index: 2;
 }
 
 /* Ribbon band across the envelope front. */
@@ -2054,7 +2052,7 @@ h2 {
   left: 50%;
   top: 0;
   width: 14px;
-  height: 100%;
+  height: 64px;
   background: var(--christmas-ribbon);
   transform: translatex(-50%);
   z-index: 3;
@@ -2121,10 +2119,6 @@ h2 {
 [data-card-theme="christmas"] .christmas-bauble.green {
   background: var(--christmas-ornament-green);
 }
-[data-card-theme="christmas"] .christmas-bauble.gold {
-  background: var(--christmas-ornament-gold);
-  border-color: var(--christmas-ornament-red);
-}
 
 /* Holly leaves tucked behind baubles. */
 [data-card-theme="christmas"] .christmas-holly {
@@ -2160,14 +2154,6 @@ h2 {
   right: -10px;
   width: 34px;
   height: 34px;
-}
-[data-card-theme="christmas"] .christmas-bauble--c {
-  top: 50%;
-  left: 50%;
-  width: 16px;
-  height: 16px;
-  transform: translate(-50%, -50%);
-  opacity: 0.85;
 }
 
 [data-card-theme="christmas"] .christmas-holly--tl {

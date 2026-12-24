@@ -25,7 +25,6 @@ export function MessageCard({ theme, html, sender, children }: Props) {
             <span className="christmas-bauble green christmas-bauble--tr" />
             <span className="christmas-bauble red christmas-bauble--bl" />
             <span className="christmas-bauble green christmas-bauble--br" />
-            <span className="christmas-bauble gold christmas-bauble--c" />
             <span className="christmas-holly christmas-holly--tl" />
             <span className="christmas-holly christmas-holly--tr" />
             <span className="christmas-holly christmas-holly--bl" />
